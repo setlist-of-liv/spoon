@@ -511,7 +511,12 @@
     justify-content: space-between;
     padding: 0.85rem 1.25rem;
     gap: 1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
   }
+  .session-header:hover { background: rgba(255,255,255,0.025); }
+  .session-header:hover .session-toggle-btn { border-color: var(--border2); color: var(--text2); }
   .session-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
   .session-num {
     font-family: 'DM Mono', monospace;
@@ -847,11 +852,11 @@
         return '';
       }).join('');
       const title = s.replay
-        ? `<a href="${esc(s.replay)}" target="_blank" rel="noopener">${esc(s.title)} <span class="spoon-badge"><span class="spoon-dot"></span>replay</span></a>`
+        ? `<a href="${esc(s.replay)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(s.title)} <span class="spoon-badge"><span class="spoon-dot"></span>replay</span></a>`
         : esc(s.title);
       return `
       <div class="session" id="${esc(s.id)}">
-        <div class="session-header">
+        <div class="session-header" onclick="toggleSession('${esc(s.id)}')">
           <div class="session-left">
             <span class="session-num">${esc(s.num)}</span>
             <div class="session-info">
@@ -859,7 +864,7 @@
               <div class="session-count">${n} songs</div>
             </div>
           </div>
-          <button class="session-toggle-btn" onclick="toggleSession('${esc(s.id)}')">▾</button>
+          <button class="session-toggle-btn" type="button" aria-label="開閉">▾</button>
         </div>
         <div class="song-list">${rows}</div>
       </div>`;
@@ -2011,6 +2016,95 @@ function playBalloon(n) {
   tick();
 })();
 </script>
+
+<!-- ══ MINT GLASS THEME（デザインはこのブロックでまとめて上書き） ══ -->
+<style>
+  :root {
+    --bg: #071415;
+    --bg1: rgba(160,255,230,0.045);
+    --bg2: rgba(160,255,230,0.07);
+    --bg3: rgba(160,255,230,0.10);
+    --border: rgba(160,255,230,0.09);
+    --border2: rgba(160,255,230,0.16);
+    --text: #e3f5f2;
+    --text2: #7fa8a3;
+    --text3: #5a807b;
+    --accent: #6ff0d4;
+    --accent-dim: rgba(62,224,192,0.13);
+    --grad: linear-gradient(90deg, #3ee0c0, #7ab8ff);
+    --radius: 14px;
+  }
+  body { background: radial-gradient(ellipse at top, #0f2e30 0%, #071415 65%) fixed; }
+
+  /* HERO */
+  .hero { border-bottom: none; }
+  .hero::after { color: rgba(160,255,230,0.03); }
+  .hero-title {
+    font-family: 'Inter', 'DM Mono', sans-serif; font-weight: 800;
+    background: linear-gradient(90deg, #eafffa, #7ff0d8 55%, #9cc8ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-title .dim { color: inherit; opacity: .55; }
+  .plt { border-radius: 100px; background: var(--bg1); border-color: var(--border); }
+  .plt:hover { border-color: var(--border2); }
+
+  /* STATS → 小さなカード */
+  .stats { gap: 10px; padding: 0 2rem 1.25rem; border-bottom: none; }
+  .stat { background: var(--bg1); border: 1px solid var(--border) !important; border-radius: var(--radius); padding: 0.75rem 1.25rem; }
+  .stat-n { color: var(--text); }
+
+  /* 検索 */
+  .top-controls { border-bottom: none; }
+  .search-wrap { background: var(--bg1); border-color: var(--border); }
+  .search-wrap:focus-within { border-color: var(--accent); }
+  mark { background: rgba(62,224,192,0.3); color: #fff; }
+
+  /* 月ジャンプバー */
+  .month-bar { background: rgba(7,20,21,0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .month-chip { font-family: 'Noto Sans JP', sans-serif; font-weight: 500; background: var(--bg1); border-color: var(--border); }
+  .month-chip:hover { border-color: var(--border2); }
+  .month-chip.active { background: var(--grad); border-color: transparent; color: #062420; }
+  .latest-tag { background: var(--grad); color: #062420; }
+
+  /* ランキング */
+  .ranking-section { background: transparent; border-bottom: none; }
+  .ranking-header { border-radius: var(--radius); }
+  .rank-num.top3 { color: var(--accent); }
+  .rank-bar { background: var(--grad); opacity: 1; }
+
+  /* 年見出し */
+  .year-head::after { background: var(--border); }
+
+  /* 月ブロック */
+  .month-toggle { background: var(--bg1); border-color: var(--border); border-radius: var(--radius); }
+  .month-toggle:hover { background: var(--bg2); border-color: var(--border2); }
+  .month-block.open .month-toggle { border-radius: var(--radius); border-bottom-color: var(--border); background: var(--bg2); }
+  .month-name { font-family: 'Noto Sans JP', sans-serif; letter-spacing: 0.02em; }
+  .month-body { background: transparent; border: none; border-radius: 0; overflow: visible; padding-top: 10px; }
+
+  /* 配信 → 1つずつカード */
+  .session, .session:last-child {
+    background: var(--bg1); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 8px; transition: background 0.2s;
+  }
+  .session:hover, .session.open { background: var(--bg2); }
+  .session-header { border-radius: var(--radius); }
+  .session-header:hover { background: transparent; }
+  .session-num {
+    font-family: 'Inter', 'DM Mono', sans-serif; font-weight: 600; color: var(--accent);
+    background: var(--accent-dim); border-radius: 8px; padding: 3px 7px; min-width: 0; text-align: center;
+  }
+  .session-toggle-btn { border: none; background: transparent !important; color: var(--text2); transition: transform 0.25s, color 0.2s; }
+  .session-header:hover .session-toggle-btn { color: var(--accent); }
+
+  /* 曲リスト */
+  .song-list { padding: 0 1.1rem 1rem; }
+  .song-row { padding: 6px 10px; border-bottom: none; border-radius: 8px; }
+  .song-row:nth-child(odd) { background: rgba(160,255,230,0.03); }
+  .song-row.search-hit { background: rgba(62,224,192,0.1); }
+  .notes-block { background: var(--bg1); border-left-color: var(--accent); border-radius: 10px; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=swap" rel="stylesheet">
 
 </body>
 </html>
