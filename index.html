@@ -2019,6 +2019,131 @@ function playBalloon(n) {
 })();
 </script>
 
+<!-- ══ RANDOM PICK（右下のサイコロで1曲ひく） ══ -->
+<div class="dice-card" id="diceCard" role="dialog" aria-live="polite">
+  <button class="dice-close" type="button" onclick="closeDiceCard()" aria-label="閉じる">✕</button>
+  <div class="dice-eye">RANDOM PICK</div>
+  <div class="dice-song" id="diceSong"></div>
+  <div class="dice-artist" id="diceArtist"></div>
+  <div class="dice-info" id="diceInfo"></div>
+  <div class="dice-actions">
+    <button class="dice-btn" type="button" id="diceCopy" onclick="copyDiceSong()">📋 曲名 / アーティスト名をコピー</button>
+  </div>
+</div>
+<button class="dice-fab" id="diceFab" type="button" onclick="rollDice()" aria-label="ランダムで1曲ひく" title="ランダムで1曲ひく"><span class="dice-face" id="diceFace">🎲</span></button>
+
+<style>
+  .dice-fab {
+    position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 60;
+    width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(90deg, #3ee0c0, #7ab8ff); box-shadow: 0 4px 18px rgba(62,224,192,0.35);
+    display: flex; align-items: center; justify-content: center; transition: box-shadow .2s;
+  }
+  .dice-fab:hover { box-shadow: 0 4px 24px rgba(62,224,192,0.55); }
+  .dice-face { font-size: 26px; line-height: 1; display: inline-block; }
+  .dice-fab.rolling .dice-face { animation: diceRoll 0.9s cubic-bezier(.3,.7,.4,1); }
+  @keyframes diceRoll {
+    0%   { transform: translate(0,0) rotate(0deg); }
+    20%  { transform: translate(-6px,-16px) rotate(200deg); }
+    40%  { transform: translate(4px,0) rotate(400deg); }
+    55%  { transform: translate(-3px,-8px) rotate(560deg); }
+    70%  { transform: translate(2px,0) rotate(660deg); }
+    85%  { transform: translate(0,-3px) rotate(705deg); }
+    100% { transform: translate(0,0) rotate(720deg); }
+  }
+  .dice-card {
+    position: fixed; right: 1.5rem; bottom: calc(1.5rem + 66px); z-index: 60;
+    width: min(340px, calc(100vw - 2rem)); padding: 1rem 1.1rem 1rem;
+    background: rgba(10,34,35,0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(160,255,230,0.18); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    opacity: 0; transform: translateY(10px) scale(.98); pointer-events: none; transition: opacity .3s, transform .3s;
+  }
+  .dice-card.show { opacity: 1; transform: none; pointer-events: auto; }
+  .dice-close { position: absolute; top: 8px; right: 10px; background: none; border: none; color: #7fa8a3; font-size: 13px; cursor: pointer; padding: 4px; }
+  .dice-eye { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .25em; color: #6ff0d4; }
+  .dice-song { font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35; margin-top: 4px; padding-right: 18px; word-break: break-word; }
+  .dice-artist { font-size: 12px; color: #7fa8a3; }
+  .dice-info { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; color: #7fa8a3; margin-top: 8px; }
+  .dice-info b { color: #fff; font-weight: 500; }
+  .dice-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .dice-btn {
+    font-family: 'Noto Sans JP', sans-serif; font-size: 11px; font-weight: 500; cursor: pointer;
+    color: #062420; background: linear-gradient(90deg, #3ee0c0, #7ab8ff); border: none; border-radius: 100px; padding: 6px 12px;
+  }
+  .dice-btn.ghost { color: #e3f5f2; background: rgba(160,255,230,0.06); border: 1px solid rgba(160,255,230,0.18); }
+  .dice-btn.copied { background: #e3f5f2; }
+  @media (max-width: 480px) {
+    .dice-fab { right: 1rem; bottom: 1rem; width: 50px; height: 50px; }
+    .dice-card { right: 1rem; bottom: calc(1rem + 60px); }
+  }
+</style>
+
+<script>
+(function () {
+  const unesc = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  // 2026年の全配信から、曲ごとに「歌った回数」と「最後に歌った配信」を集計（配列は新しい順なので最初に出たものが最新）
+  const songs = new Map();
+  SETLISTS.forEach(m => m.sessions.forEach(s => s.songs.forEach(x => {
+    const t = Array.isArray(x) ? x[0] : (x && x.name);
+    const a = Array.isArray(x) ? x[1] : (x && x.artist);
+    if (!t) return;
+    const key = t + '\u0000' + (a || '');
+    // 配信タイトルに日付が無いとき（「歌枠」など）は月を前に付ける
+    const monthLabel = m.name.split('—').pop().trim();
+    const lastTitle = /\d+月/.test(s.title) ? s.title : monthLabel + ' ' + s.title;
+    if (!songs.has(key)) songs.set(key, { title: unesc(t), artist: unesc(a), count: 0, lastTitle: unesc(lastTitle), lastId: s.id, monthId: m.id });
+    songs.get(key).count++;
+  })));
+  const list = [...songs.values()];
+  let current = null, rolling = false;
+
+  window.rollDice = function () {
+    if (rolling || !list.length) return;
+    rolling = true;
+    const fab = document.getElementById('diceFab');
+    const card = document.getElementById('diceCard');
+    card.classList.remove('show');
+    fab.classList.remove('rolling'); void fab.offsetWidth; fab.classList.add('rolling');
+    setTimeout(() => {
+      let next;
+      do { next = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && next === current);
+      current = next;
+      document.getElementById('diceSong').textContent = current.title;
+      document.getElementById('diceArtist').textContent = current.artist;
+      const info = document.getElementById('diceInfo');
+      info.innerHTML = '<span>歌った回数 <b></b></span>';
+      info.querySelector('b').textContent = current.count + '回';
+      const copyBtn = document.getElementById('diceCopy');
+      copyBtn.classList.remove('copied'); copyBtn.textContent = '📋 曲名 / アーティスト名をコピー';
+      card.classList.add('show');
+      fab.classList.remove('rolling');
+      rolling = false;
+    }, 900);
+  };
+
+  window.closeDiceCard = function () { document.getElementById('diceCard').classList.remove('show'); };
+
+  window.copyDiceSong = function () {
+    if (!current) return;
+    const text = current.artist ? current.title + ' / ' + current.artist : current.title;
+    const done = () => {
+      const b = document.getElementById('diceCopy');
+      b.classList.add('copied'); b.textContent = '✓ コピーしました';
+      setTimeout(() => { b.classList.remove('copied'); b.textContent = '📋 曲名 / アーティスト名をコピー'; }, 1800);
+    };
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { alert(text); }
+      ta.remove();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  };
+})();
+</script>
+
 <!-- ══ MINT GLASS THEME（デザインはこのブロックでまとめて上書き） ══ -->
 <style>
   :root {
