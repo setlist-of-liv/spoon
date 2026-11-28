@@ -22,13 +22,115 @@
 //  ▼ 更新したら LAST_UPDATED の日付も変えてください（ページ上部の「updated」に出ます）
 // ════════════════════════════════════════════════
 
-const LAST_UPDATED = "2026/10/26";
+const LAST_UPDATED = "2026/11/21";
 
 // 2026年（新しい月が上・各月の中も新しい配信が上）
 const SETLISTS = [
 
+  // ══ November — 11月 ══
+  { id: "m11", name: "November — 11月", sessions: [
+    { id: "s1121", num: "#05", title: "11月21日", songs: [
+      ["VVS", "nqrse"],
+      ["乙女解剖", "DECO*27"],
+      ["ベノム", "かいりきベア"],
+      ["転生林檎", "ピノキオピー"],
+      ["心做し", "蝶々P"],
+      ["プラネテス", "seiza"],
+      ["ワールドイズマイン", "ryo"],
+      ["Mighty Long Fall", "ONE OK ROCK"],
+      ["Save Yourself", "ONE OK ROCK"],
+    ]},
+    { id: "s1111", num: "#04", title: "11月11日", songs: [
+      ["pupa", "なとり"],
+      ["サムライハート(Some Like It Hot!!)", "SPYAIR"],
+      ["気まぐれロマンティック", "いきものがかり"],
+      ["ジャンキーナイトタウンオーケストラ", "すりぃ"],
+      ["黒猫 ～Adult Black Cat～", "Acid Black Cherry"],
+      ["TROPICAL THERAPY", "ONE OK ROCK"],
+      ["Change", "ONE OK ROCK"],
+      ["月に住む君", "Saucy Dog"],
+      ["キミシダイ列車", "ONE OK ROCK"],
+      ["運命のヒト", "EXILE"],
+      ["Heavenly White", "EXILE"],
+      ["One Way Ticket", "ONE OK ROCK"],
+      ["Deeper Deeper", "ONE OK ROCK"],
+      ["メランコリック", "Junky"],
+      ["Side Dish", "清水翔太"],
+      ["ゼロトーキング", "はるまきごはん"],
+    ]},
+    { id: "s1108", num: "#03", title: "11月8日", songs: [
+      ["Party's Over", "ONE OK ROCK"],
+      ["Start Again", "ONE OK ROCK"],
+      ["the same as…", "ONE OK ROCK"],
+      ["Yes I am", "ONE OK ROCK"],
+      ["Cry out", "ONE OK ROCK"],
+      ["NASTY", "ONE OK ROCK"],
+      ["ACCIDENT", "MY FIRST STORY"],
+      ["Dreaming of you", "MY FIRST STORY"],
+      ["Tomorrowland", "MY FIRST STORY"],
+      ["mine", "MY FIRST STORY"],
+      ["Drive me", "MY FIRST STORY"],
+      ["lonely", "MY FIRST STORY"],
+    ]},
+    { id: "s1105", num: "#02", title: "11月5日", songs: [
+      ["パメラ", "バルーン"],
+      ["Stand Out Fit In", "ONE OK ROCK"],
+      ["5150", "THE ORAL CIGARETTES"],
+      ["黒猫 ～Adult Black Cat～", "Acid Black Cherry"],
+      ["Tear Wave", "Kvi Baba"],
+      ["タイムファクター", "神はサイコロを振らない"],
+      ["The Puzzle", "MY FIRST STORY"],
+      ["Love Letter", "MY FIRST STORY"],
+      ["ハイエナ", "MY FIRST STORY"],
+      ["どうしようか?", "Nissy"],
+      ["セレナーデ", "なとり"],
+      ["アノニマスファンフアレ", "ツミキ"],
+      ["unravel", "TK from 凛として時雨"],
+    ]},
+    { id: "s1102", num: "#01", title: "11月2日", songs: [
+      ["心象カスケード", "koyori (電ポルP)"],
+      ["ゼロトーキング", "はるまきごはん"],
+      ["東京は夜", "平田義久"],
+      ["モンストロ", "Ado"],
+      ["不可逆リプレイス", "MY FIRST STORY"],
+      ["Take me to the top", "ONE OK ROCK"],
+      ["YUUREI POP", "夏代孝明"],
+      ["蜃気楼", "MY FIRST STORY"],
+      ["Brave Shine", "Aimer"],
+    ]},
+  ]},
+
   // ══ October — 10月 ══
   { id: "m10", name: "October — 10月", sessions: [
+    { id: "s1031b", num: "#10", title: "10月31日（歌雑）", songs: [
+      ["BLUE", "3House"],
+      ["A Thousand Miles", "Vanessa Carlton"],
+      ["beside you", "keshi"],
+      ["彗星になれたなら", "はるまきごはん"],
+      ["ワガママ", "Nissy"],
+      ["テレパシー", "Nissy"],
+      ["Error", "百足"],
+      ["A24 feat. 3House", "BANNY BUGS"],
+      ["Merry Go Round", "GeG"],
+    ]},
+    { id: "s1031", num: "#09", title: "10月31日（歌枠）", songs: [
+      ["チョイス", "NAME.O"],
+      ["ヴィータ", "柊キライ"],
+      ["物の怪の類", "めいちゃん"],
+      ["デーモンロード", "Kanaria"],
+      ["エンヴィーベイビー", "Kanaria"],
+      ["ジェニ", "¿?shimon"],
+      ["心という名の不可解", "Ado"],
+      ["Prove", "ONE OK ROCK"],
+      ["Memories", "ONE OK ROCK"],
+      ["American Girls", "ONE OK ROCK"],
+      ["Puppets Can't Control You", "ONE OK ROCK"],
+      ["20/20", "ONE OK ROCK"],
+      ["20 years old", "ONE OK ROCK"],
+      ["Pierce", "ONE OK ROCK"],
+      ["Mighty Long Fall", "ONE OK ROCK"],
+      ["完全感覚Dreamer", "ONE OK ROCK"],
+    ]},
     { id: "s1026", num: "#08", title: "10月26日", songs: [
       ["G4L", "Giga"],
       ["Black out", "梓川"],
