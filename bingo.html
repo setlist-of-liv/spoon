@@ -185,6 +185,9 @@
   .cell.lit:not(.on) { border-color: rgba(111,240,212,.55); box-shadow: 0 0 10px rgba(62,224,192,.28), inset 0 0 8px rgba(62,224,192,.12); animation: drawnGlow 2.2s ease-in-out infinite; }
   .cell.lit:not(.on) .s { color: #fff; }
   @keyframes drawnGlow { 50% { box-shadow: 0 0 4px rgba(62,224,192,.12), inset 0 0 4px rgba(62,224,192,.05); border-color: rgba(111,240,212,.3); } }
+  .card-grid.ended { opacity: .8; }
+  #playerView.ended #pChatPanel, #playerView.ended #pDrawnPanel { display: none; }
+  .card-grid.ended .cell { cursor: default; animation: none !important; }
   .cell.free { background: var(--grad); border: none; cursor: default; }
   .cell.free .s { color: #062420; font: 800 12px 'Inter', sans-serif; }
   .cell.line { box-shadow: 0 0 0 2px var(--gold) inset, 0 0 12px rgba(255,211,107,.35); }
@@ -282,7 +285,7 @@
       </div>
       <div class="ed-gen">
         <label>マス数</label>
-        <div class="sizes" id="sizes"><button data-s="3">3×3</button><button data-s="4">4×4</button><button data-s="5" class="on">5×5</button><button data-s="6">6×6</button><button data-s="7">7×7</button></div>
+        <div class="sizes" id="sizes"><button data-s="3">3×3</button><button data-s="4">4×4</button><button data-s="5" class="on">5×5</button></div>
         <span class="ed-count" id="sizeNote" style="font-size:11px"></span>
       </div>
       <div class="ed-gen hidden" id="numOpts">
@@ -340,7 +343,7 @@
     <div class="stack">
       <div class="roulette" id="pRoulette"><div class="lbl">ROULETTE</div><div class="r-song" id="pSong">開催者がルーレットを回すのを待っています</div><div class="r-art" id="pArt"></div><div class="r-no" id="pNo"></div></div>
       <div class="panel" id="pCardPanel">
-        <div class="p-title"><span id="myName"></span> <small>出た項目をタップ</small></div>
+        <div class="p-title"><span id="myName"></span> <small id="cardHint">出た項目をタップ</small></div>
         <div class="card-grid" id="card"></div>
         <div class="my-status"><span>BINGO <b id="myLines">0</b></span><span>リーチ <b id="myReach">0</b></span></div>
       </div>
@@ -437,6 +440,7 @@
     if (BK.now() >= end) return finish();
     box.classList.remove('hit'); box.classList.add('spinning'); no.textContent = '';
     const tick = () => {
+      if (prefix === 'p' && BK.S.game && BK.S.game.endedAt) return;
       const left = end - BK.now();
       if (left <= 0) return finish();
       const r = items[Math.floor(Math.random() * items.length)];
@@ -561,10 +565,17 @@
     if (navigator.share) $('shareBtn').classList.remove('hidden');
     role = 'host';
     $('roleTag').textContent = '開催側'; $('roleTag').classList.remove('hidden');
-    if (!BK.S.game) openEditor(); else { showView('hostView'); hostRender(); renderChat(); }
+    if (!BK.S.game || BK.S.game.endedAt) openEditor(); else { showView('hostView'); hostRender(); renderChat(); }
   }
   async function endHosting() {
-    if (!confirm('開催を終了しますか？\n（サイトの「● 開催中」の表示が消えて、ほかの人が開催できるようになります）')) return;
+    if (!confirm('開催を終了しますか？\n（参加者の画面に「終了しました」と出て、サイトの「● 開催中」の表示が消えます。ほかの人が開催できるようになります）')) return;
+    const g = BK.S.game;
+    if (g && !g.endedAt) {
+      await BK.patchGame({ endedAt: BK.now() }).catch(() => {});
+      await postChat({ sys: 'info', text: '🏁 ビンゴ終了！参加ありがとうございました' });
+    }
+    role = null;   // 「開催中」のしるしを消したときに、開催者へ自動で戻らないようにする
+    sessionStorage.removeItem('lb-host-ok');
     await BK.releaseHost().catch(() => {});
     sessionStorage.removeItem('lb-host-ok');
     location.reload();
@@ -594,7 +605,7 @@
   function openEditor() {
     const g = BK.S.game;
     draft = readLocal(DRAFT_KEY) || (g ? g.items.map(x => ({ t: x.t, a: x.a || '' })) : []);
-    draftSize = readLocal(DRAFT_KEY + '-size') || (g ? g.size : 5);
+    draftSize = Math.min(5, readLocal(DRAFT_KEY + '-size') || (g ? g.size : 5));   // マス数は3×3〜5×5
     const savedTitle = readLocal(DRAFT_KEY + '-title');
     $('gameTitle').value = savedTitle != null ? savedTitle : (g && g.title) || '';
     draftKind = readLocal(DRAFT_KEY + '-kind') || (g && g.kind) || 'song';
@@ -645,7 +656,7 @@
   async function startWithItems() {
     const items = draftKind === 'num' ? numItems() : validItems(); if (items.length < needItems(draftSize)) return;
     const g = BK.S.game;
-    if (g && g.drawn.length && !confirm('今のゲームを終わりにして、新しいゲームを始めますか？\n（参加者のカードとコメントはリセットされます）')) return;
+    if (g && g.drawn.length && !g.endedAt && !confirm('今のゲームを終わりにして、新しいゲームを始めますか？\n（参加者のカードとコメントはリセットされます）')) return;
     $('edStart').disabled = true;
     try {
       const title = mask($('gameTitle').value.trim()).slice(0, 30);
@@ -780,18 +791,31 @@
     $('myName').textContent = me.name + ' のカード';
     playerSync(); renderChat();
   }
+  function setChatEnabled(on) {
+    $('pChatIn').disabled = !on; $('pChatIn').placeholder = on ? 'コメントする' : '終了したのでコメントできません';
+    $('pChatPanel').querySelectorAll('button').forEach(b => b.disabled = !on);
+  }
   function playerSync() {
-    const g = BK.S.game; curGame = g;
+    let g = BK.S.game;
+    // 終了したゲームに、あとから来た人（遊んでいない人）は「次の開催待ち」にする
+    const playedEnded = g && g.endedAt && (g.id === myGameId || sessionStorage.getItem('lb-played') === g.id);
+    const waitingAfterEnd = g && g.endedAt && !playedEnded;
+    if (waitingAfterEnd) g = null;
+    curGame = g;
     if (!g) {
-      myGameId = null; $('card').innerHTML = '';
-      $('pSong').textContent = '開催者がゲームを始めるのを待っています'; $('pArt').textContent = ''; $('pNo').textContent = '';
+      myGameId = null; $('card').innerHTML = ''; $('card').className = 'card-grid';
+      $('pSong').textContent = waitingAfterEnd ? '今はビンゴを開催していません' : '開催者がゲームを始めるのを待っています';
+      $('pArt').textContent = waitingAfterEnd ? '次の開催が始まると、ここにカードが出ます' : ''; $('pNo').textContent = '';
+      $('pRoulette').classList.remove('hit', 'spinning', 'num');
+      setChatEnabled(true);
       renderDrawn($('pDrawn'), null); $('pCountDrawn').textContent = '0個'; renderBoard();
       return;
     }
     if (g.id !== myGameId) {
       myGameId = g.id; myCard = makeCard(g); seenSpinAt = 0; bingoAt = 0; announcedReach = 0; announcedLines = 0;
       try { myMarks = new Set(JSON.parse(sessionStorage.getItem('lb-marks-' + g.id)) || []); } catch (e) { myMarks = new Set(); }
-      renderCard(); sendStatus();
+      renderCard(); if (!g.endedAt) sendStatus();
+      try { sessionStorage.setItem('lb-played', g.id); } catch (e) {}
       BK.joinHistory(g.id).catch(() => {});
       $('pSong').textContent = '開催者がルーレットを回すのを待っています'; $('pArt').textContent = ''; $('pNo').textContent = '';
       $('pRoulette').classList.remove('hit', 'num');
@@ -804,6 +828,17 @@
     $('pCountDrawn').textContent = g.drawn.length + '個';
     paintDrawnCells();
     renderBoard();
+    // 終了したら、カードとランキングはそのまま見られるようにして、タップとコメントは止める
+    const ended = !!g.endedAt;
+    $('card').classList.toggle('ended', ended);
+    $('playerView').classList.toggle('ended', ended);
+    $('cardHint').textContent = ended ? '最終結果' : '出た項目をタップ';   // 終了後は「自分のカード」と「ランキング」だけ見せる
+    setChatEnabled(!ended);
+    if (ended) {
+      $('pRoulette').classList.remove('spinning', 'num'); $('pRoulette').classList.add('hit');
+      $('pSong').textContent = '🏁 このビンゴは終了しました';
+      $('pArt').textContent = '参加ありがとうございました！'; $('pNo').textContent = '';
+    }
   }
   // ビンゴTOP10と、今リーチの人
   function renderBoard() {
@@ -854,6 +889,7 @@
   }
   function tapCell(i, c) {
     const g = BK.S.game; if (!g || g.id !== myGameId) return;
+    if (g.endedAt) return toast('このビンゴは終了しました');
     if (!myMarks.has(i) && !g.drawn.includes(myCard[i])) {
       c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope');
       return toast('まだ出ていない項目です');
