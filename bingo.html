@@ -122,6 +122,11 @@
   .quick button.mine { border-style: dashed; color: var(--accent); }
   .quick button.edit { padding: 6px 9px; color: var(--text2); }
   .quick button:active { background: var(--accent-dim); transform: scale(.95); }
+  /* 開催側のコメント欄：下のつまみをドラッグして高さを変えられる */
+  #hChatPanel { padding-bottom: .4rem; }
+  .grip { height: 18px; margin: 6px -8px 0; display: flex; align-items: center; justify-content: center; cursor: ns-resize; touch-action: none; border-radius: 8px; }
+  .grip span { width: 44px; height: 4px; border-radius: 4px; background: var(--border2); transition: background .15s; }
+  .grip:hover span, .grip.drag span { background: var(--accent); }
   .chat-form { display: flex; gap: 6px; margin-top: 10px; }
   .chat-form input { flex: 1; min-width: 0; font: 400 13px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 100px; padding: 8px 14px; outline: none; }
   .chat-form input:focus { border-color: var(--accent); }
@@ -335,8 +340,9 @@
       <div class="panel"><div class="p-title">参加者 <small id="pCount">0人</small></div><div class="players" id="players"><div class="empty">参加者を待っています…</div></div></div>
       <div class="panel"><div class="p-title">出た項目一覧 <small id="hCount">0 / 0</small></div><div class="drawn" id="hDrawn"></div></div>
     </div>
-    <div class="panel chat"><div class="p-title">💬 コメント <small>✕で削除できます</small></div><div class="chat-log" id="hChat"></div>
-      <form class="chat-form" onsubmit="event.preventDefault();sendChat('h')"><input id="hChatIn" maxlength="80" placeholder="開催者としてコメント"><button class="btn sm">送信</button></form></div>
+    <div class="panel chat" id="hChatPanel"><div class="p-title">💬 コメント <small>✕で削除できます</small></div><div class="chat-log" id="hChat"></div>
+      <form class="chat-form" onsubmit="event.preventDefault();sendChat('h')"><input id="hChatIn" maxlength="80" placeholder="開催者としてコメント"><button class="btn sm">送信</button></form>
+      <div class="grip" id="hChatGrip" title="ドラッグで高さを変えられます"><span></span></div></div>
   </div>
 
   <!-- 開催側：終了したビンゴの記録 -->
@@ -503,6 +509,29 @@
     renderQuick();
   }
   renderQuick();
+  // 開催側コメント欄の高さ変更（パソコンはマウス、スマホは指でドラッグ。高さは次回も覚えておく）
+  (function () {
+    const panel = $('hChatPanel'), grip = $('hChatGrip');
+    const clamp = h => Math.max(220, Math.min(h, Math.round(window.innerHeight * 0.9)));
+    const saved = +localStorage.getItem('lb-hchat-h');
+    if (saved) panel.style.height = clamp(saved) + 'px';
+    let startY = 0, startH = 0;
+    grip.addEventListener('pointerdown', e => {
+      startY = e.clientY; startH = panel.getBoundingClientRect().height;
+      grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); e.preventDefault();
+    });
+    grip.addEventListener('pointermove', e => {
+      if (!grip.classList.contains('drag')) return;
+      panel.style.height = clamp(startH + e.clientY - startY) + 'px';
+    });
+    const end = () => {
+      if (!grip.classList.contains('drag')) return;
+      grip.classList.remove('drag');
+      localStorage.setItem('lb-hchat-h', Math.round(panel.getBoundingClientRect().height));
+    };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => { panel.style.height = ''; localStorage.removeItem('lb-hchat-h'); });
+  })();
   function deleteChat(id) { BK.deleteChat(id).catch(() => toast('削除できませんでした')); }
   function renderChat() {
     const el = role === 'host' ? $('hChat') : role === 'player' ? $('pChat') : null; if (!el) return;
