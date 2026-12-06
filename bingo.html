@@ -186,7 +186,8 @@
   .cell.lit:not(.on) .s { color: #fff; }
   @keyframes drawnGlow { 50% { box-shadow: 0 0 4px rgba(62,224,192,.12), inset 0 0 4px rgba(62,224,192,.05); border-color: rgba(111,240,212,.3); } }
   .card-grid.ended { opacity: .8; }
-  #playerView.ended #pChatPanel, #playerView.ended #pDrawnPanel { display: none; }
+  #playerView.ended #pChatPanel, #playerView.ended #pDrawnPanel { display: none !important; }
+  #playerView.idle #pChatPanel, #playerView.idle #pDrawnPanel, #playerView.idle #pCardPanel, #playerView.idle #pRankPanel { display: none !important; }
   .card-grid.ended .cell { cursor: default; animation: none !important; }
   .cell.free { background: var(--grad); border: none; cursor: default; }
   .cell.free .s { color: #062420; font: 800 12px 'Inter', sans-serif; }
@@ -798,7 +799,9 @@
   function playerSync() {
     let g = BK.S.game;
     // 終了したゲームに、あとから来た人（遊んでいない人）は「次の開催待ち」にする
-    const playedEnded = g && g.endedAt && (g.id === myGameId || sessionStorage.getItem('lb-played') === g.id);
+    // 遊んだかどうかは、Firebaseに残っている自分の参加記録で判断する（リロードやアプリ内ブラウザでも消えない）
+    const mineRec = BK.S.players && BK.S.players[BK.uid];
+    const playedEnded = g && g.endedAt && (g.id === myGameId || (mineRec && mineRec.gameId === g.id) || sessionStorage.getItem('lb-played') === g.id);
     const waitingAfterEnd = g && g.endedAt && !playedEnded;
     if (waitingAfterEnd) g = null;
     curGame = g;
@@ -807,13 +810,16 @@
       $('pSong').textContent = waitingAfterEnd ? '今はビンゴを開催していません' : '開催者がゲームを始めるのを待っています';
       $('pArt').textContent = waitingAfterEnd ? '次の開催が始まると、ここにカードが出ます' : ''; $('pNo').textContent = '';
       $('pRoulette').classList.remove('hit', 'spinning', 'num');
-      setChatEnabled(true);
+      $('playerView').classList.remove('ended');
+      $('playerView').classList.toggle('idle', !!waitingAfterEnd);   // 終了後にあとから来た人は、お知らせだけ
+      setChatEnabled(!waitingAfterEnd);
       renderDrawn($('pDrawn'), null); $('pCountDrawn').textContent = '0個'; renderBoard();
       return;
     }
     if (g.id !== myGameId) {
       myGameId = g.id; myCard = makeCard(g); seenSpinAt = 0; bingoAt = 0; announcedReach = 0; announcedLines = 0;
       try { myMarks = new Set(JSON.parse(sessionStorage.getItem('lb-marks-' + g.id)) || []); } catch (e) { myMarks = new Set(); }
+      if (!myMarks.size && mineRec && mineRec.gameId === g.id) myMarks = new Set(mineRec.marks || []);   // 保存しておいた自分のマークを戻す
       renderCard(); if (!g.endedAt) sendStatus();
       try { sessionStorage.setItem('lb-played', g.id); } catch (e) {}
       BK.joinHistory(g.id).catch(() => {});
@@ -832,6 +838,7 @@
     const ended = !!g.endedAt;
     $('card').classList.toggle('ended', ended);
     $('playerView').classList.toggle('ended', ended);
+    $('playerView').classList.remove('idle');
     $('cardHint').textContent = ended ? '最終結果' : '出た項目をタップ';   // 終了後は「自分のカード」と「ランキング」だけ見せる
     setChatEnabled(!ended);
     if (ended) {
@@ -953,7 +960,7 @@
       }
       if (role === 'player') {
         if (kind === 'game') playerSync();
-        else if (kind === 'players') renderBoard();
+        else if (kind === 'players') { if (!myGameId && BK.S.game && BK.S.game.endedAt) playerSync(); else renderBoard(); }
       }
     });
     const name = localStorage.getItem('lb-name');
