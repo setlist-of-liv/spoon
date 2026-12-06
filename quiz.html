@@ -204,7 +204,7 @@
 
   function copyResult() {
     const [, r] = RANKS.find(([min]) => ok >= min);
-    const text = `liv's Setlist アーティスト当てクイズ\n10問中 ${ok}問正解！【${r}】\n${log.map(q => q.right ? '⭕' : '❌').join('')}`;
+    const text = `liv's Setlist アーティスト当てクイズ\n10問中 ${ok}問正解！【${r}】`;
     const done = () => { $('copyBtn').textContent = '✓ コピーしました'; };
     const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert(text); } ta.remove(); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
