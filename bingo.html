@@ -48,6 +48,9 @@
 
   /* 項目エディタ */
   .editor { max-width: 760px; margin: 0 auto; }
+  .title-in { flex: 1; min-width: 200px; font: 500 14px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 12px; outline: none; }
+  .title-in:focus { border-color: var(--accent); }
+  h1 { word-break: break-word; }
   .ed-intro { font-size: 12px; color: var(--text2); margin-bottom: .9rem; }
   .ed-gen { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--border); margin-bottom: .9rem; }
   .ed-gen label { font-size: 12px; color: var(--text2); }
@@ -231,7 +234,7 @@
 <body>
 <div class="wrap">
   <a class="back" href="./">← liv's Setlist Records</a>
-  <div class="head"><div><div class="eye">SETLIST BINGO LIVE</div><h1>歌枠ビンゴ</h1></div><span class="role-tag hidden" id="roleTag"></span></div>
+  <div class="head"><div><div class="eye">SETLIST BINGO LIVE</div><h1 id="gameName">歌枠ビンゴ</h1></div><span class="role-tag hidden" id="roleTag"></span></div>
 
   <div class="loading" id="loading">読み込み中…</div>
 
@@ -269,6 +272,10 @@
   <div class="editor hidden" id="hostSetup">
     <div class="panel">
       <div class="p-title">📝 ビンゴの設定</div>
+      <div class="ed-gen">
+        <label>ビンゴの名前</label>
+        <input class="title-in" id="gameTitle" maxlength="30" placeholder="例：クリスマス歌枠ビンゴ（空なら「歌枠ビンゴ」）" autocomplete="off">
+      </div>
       <div class="ed-gen">
         <label>種類</label>
         <div class="sizes" id="kinds"><button data-k="song" class="on">🎵 曲ビンゴ</button><button data-k="num">🔢 数字ビンゴ</button></div>
@@ -539,7 +546,15 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
   }
   function shareJoinUrl() {
-    navigator.share({ title: '歌枠ビンゴ', text: '歌枠ビンゴ開催中！ここから参加してね🎰', url: joinUrl() }).catch(() => {});
+    const name = gameName();
+    navigator.share({ title: name, text: `${name}開催中！ここから参加してね🎰`, url: joinUrl() }).catch(() => {});
+  }
+  // ビンゴの名前（開催側が設定。空なら「歌枠ビンゴ」）
+  const gameName = () => (BK && BK.S.game && BK.S.game.title) || '歌枠ビンゴ';
+  function renderName() {
+    const n = gameName();
+    $('gameName').textContent = n;
+    document.title = n + " | liv's Setlist Records";
   }
   function enterHost() {
     $('shareUrl').value = joinUrl();
@@ -580,6 +595,8 @@
     const g = BK.S.game;
     draft = readLocal(DRAFT_KEY) || (g ? g.items.map(x => ({ t: x.t, a: x.a || '' })) : []);
     draftSize = readLocal(DRAFT_KEY + '-size') || (g ? g.size : 5);
+    const savedTitle = readLocal(DRAFT_KEY + '-title');
+    $('gameTitle').value = savedTitle != null ? savedTitle : (g && g.title) || '';
     draftKind = readLocal(DRAFT_KEY + '-kind') || (g && g.kind) || 'song';
     $('numRange').value = String(readLocal(DRAFT_KEY + '-range') || 75);
     if (!draft.length) genCandidates(true);
@@ -631,13 +648,15 @@
     if (g && g.drawn.length && !confirm('今のゲームを終わりにして、新しいゲームを始めますか？\n（参加者のカードとコメントはリセットされます）')) return;
     $('edStart').disabled = true;
     try {
-      await BK.newGame({ id: Date.now().toString(36), kind: draftKind, size: draftSize, items, drawn: [], spin: null });
+      const title = mask($('gameTitle').value.trim()).slice(0, 30);
+      writeLocal(DRAFT_KEY + '-title', title);
+      await BK.newGame({ id: Date.now().toString(36), title, kind: draftKind, size: draftSize, items, drawn: [], spin: null });
     } catch (e) { $('edStart').disabled = false; return toast('開始できませんでした。もう一度どうぞ'); }
     $('hSong').textContent = '― 準備OK ―'; $('hArt').textContent = ''; $('hNo').textContent = '';
     $('hRoulette').classList.remove('hit', 'num');
     closeEditor();
     const label = draftKind === 'num' ? `数字ビンゴ 1〜${items.length}` : `${items.length}項目`;
-    postChat({ sys: 'info', text: `新しいゲーム開始！（${draftSize}×${draftSize}・${label}）` });
+    postChat({ sys: 'info', text: `「${gameName()}」開始！（${draftSize}×${draftSize}・${label}）`.slice(0, 80) });
     toast(`${draftSize}×${draftSize}・${items.length}項目でゲームを始めました`);
     window.fbTrack && fbTrack('bingo_start', { size: draftSize, kind: draftKind });
   }
@@ -884,7 +903,9 @@
   window.addEventListener('bk-ready', () => {
     BK = window.BK;
     if (BK.mode === 'none') return showView('notReady');
+    renderName();
     BK.onChange(kind => {
+      if (kind === 'game') renderName();
       if (kind === 'chat') renderChat();
       if (role === 'host') {
         if ((kind === 'game' || kind === 'players') && !$('hostView').classList.contains('hidden')) hostRender();
