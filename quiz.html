@@ -116,9 +116,14 @@
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // 曲（アーティストあり）を集計。よく歌う曲ほど出やすいよう、歌った回数の多い順に上位300曲から出題
+  // 曲だけを使う：["曲名", "アーティスト"] の行が曲。{ time: … } の行（トーク・タイムスタンプ）や雑談メモは使わない
+  // アーティスト欄のカッコ書きのメモ（例：「(〇〇ver.)」「（riki x liv）」「(絵文字入りのひとこと)」）は取りのぞく
+  const MEMO_RE = /\s*[（(][^()（）]*(ver|ソロ|音源|キー|コメント|セリフ|乗り遅れ|riki|liv|sekqi|[\u{1F300}-\u{1FAFF}☀-➿])[^()（）]*[)）]/giu;
+  const cleanArtist = a => String(a || '').replace(MEMO_RE, '').trim();
   const map = new Map();
-  SETLISTS.forEach(m => m.sessions.forEach(s => s.songs.forEach(x => {
-    const t = Array.isArray(x) ? x[0] : (x && x.name), a = Array.isArray(x) ? x[1] : (x && x.artist);
+  SETLISTS.forEach(m => m.sessions.forEach(s => (s.songs || []).forEach(x => {
+    if (!Array.isArray(x)) return;
+    const t = x[0], a = cleanArtist(unesc(x[1]));
     if (!t || !a) return;
     const k = t + '\u0000' + a;
     if (!map.has(k)) map.set(k, { t: unesc(t), a: unesc(a), n: 0 });

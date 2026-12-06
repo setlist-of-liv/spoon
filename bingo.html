@@ -32,7 +32,9 @@
   .btn.ghost { color: var(--text); background: var(--bg1); border: 1px solid var(--border2); box-shadow: none; font-weight: 500; }
   .btn.sm { font-size: 12px; padding: 7px 14px; }
   .hidden { display: none !important; }
-  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+  html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .grid-2 > *, .stack > * { min-width: 0; }
   .stack { display: grid; gap: 14px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .loading { text-align: center; color: var(--text2); font-size: 13px; padding: 3rem 0; }
@@ -111,6 +113,10 @@
   .msg.sys .txt { flex: none; font-size: 12px; font-weight: 500; color: var(--accent); background: var(--accent-dim); border-radius: 100px; padding: 3px 12px; }
   .msg.sys.bingo .txt { color: #3a2a00; background: var(--gold); font-weight: 700; }
   .msg.sys.info .txt { color: var(--text2); background: rgba(255,255,255,.04); }
+  .quick { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; }
+  .quick::-webkit-scrollbar { display: none; }
+  .quick button { flex-shrink: 0; font: 500 13px 'Noto Sans JP', sans-serif; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid var(--border2); border-radius: 100px; padding: 6px 12px; cursor: pointer; }
+  .quick button:active { background: var(--accent-dim); transform: scale(.95); }
   .chat-form { display: flex; gap: 6px; margin-top: 10px; }
   .chat-form input { flex: 1; min-width: 0; font: 400 13px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 100px; padding: 8px 14px; outline: none; }
   .chat-form input:focus { border-color: var(--accent); }
@@ -162,8 +168,18 @@
   .card-grid.s7 .cell .a { display: none; }
   .card-grid.s6, .card-grid.s7 { gap: 3px; }
   .card-grid.s6 .cell, .card-grid.s7 .cell { border-radius: 7px; padding: 2px; }
+  .card-grid.num .cell .s { font: 800 22px 'Inter', sans-serif; -webkit-line-clamp: 1; }
+  .card-grid.num.s3 .cell .s { font-size: 34px; }
+  .card-grid.num.s4 .cell .s { font-size: 28px; }
+  .card-grid.num.s6 .cell .s { font-size: 17px; }
+  .card-grid.num.s7 .cell .s { font-size: 14px; }
+  .card-grid.num .cell.free .s { font-size: 12px; }
+  .roulette.num .r-song { font: 800 3.4rem 'Inter', sans-serif; line-height: 1.1; min-height: 1.1em; }
   .cell.on { background: rgba(62,224,192,.22); border-color: var(--accent); }
   .cell.on .s { color: #fff; }
+  .cell.lit:not(.on) { border-color: rgba(111,240,212,.55); box-shadow: 0 0 10px rgba(62,224,192,.28), inset 0 0 8px rgba(62,224,192,.12); animation: drawnGlow 2.2s ease-in-out infinite; }
+  .cell.lit:not(.on) .s { color: #fff; }
+  @keyframes drawnGlow { 50% { box-shadow: 0 0 4px rgba(62,224,192,.12), inset 0 0 4px rgba(62,224,192,.05); border-color: rgba(111,240,212,.3); } }
   .cell.free { background: var(--grad); border: none; cursor: default; }
   .cell.free .s { color: #062420; font: 800 12px 'Inter', sans-serif; }
   .cell.line { box-shadow: 0 0 0 2px var(--gold) inset, 0 0 12px rgba(255,211,107,.35); }
@@ -183,14 +199,25 @@
   footer { text-align: center; font: 400 10.5px 'Noto Sans JP', sans-serif; color: var(--text3); padding: 1.5rem 16px 2rem; }
 
   @media (max-width: 760px) {
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    /* スマホは「ルーレット → カード → コメント → ランキング → 出た項目」の順に */
+    #playerView .stack { display: contents; }
+    #pRoulette { order: 1; } #pCardPanel { order: 2; } #pChatPanel { order: 3; } #pRankPanel { order: 4; } #pDrawnPanel { order: 5; }
+    /* iPhoneで入力欄をタップしたときに画面が拡大されて右にずれるのを防ぐ（16px未満だと自動で拡大される） */
+    input, select, textarea, .chat-form input, input.name, .ed-row input { font-size: 16px !important; }
+    .wrap { padding-left: 12px; padding-right: 12px; }
     .card-grid.s5 .cell .s { font-size: 9px; }
     .card-grid.s5 .cell .a, .card-grid.s6 .cell .a { display: none; }
     .card-grid.s6 .cell .s { font-size: 8px; }
     .card-grid.s7 .cell .s { font-size: 7px; line-height: 1.15; }
     .sizes button { padding: 5px 9px; }
     .r-song { font-size: 1.25rem; }
-    .chat { height: 300px; }
+    .card-grid.num .cell .s { font-size: 17px; }
+    .card-grid.num.s3 .cell .s { font-size: 30px; }
+    .card-grid.num.s4 .cell .s { font-size: 22px; }
+    .card-grid.num.s6 .cell .s { font-size: 13px; }
+    .card-grid.num.s7 .cell .s { font-size: 11px; }
+    .chat { height: 340px; }
     .ed-row { grid-template-columns: 22px 1fr 30px; }
     .ed-row input.art { grid-column: 2; }
     .ed-row .del { grid-row: 1 / span 2; grid-column: 3; }
@@ -211,7 +238,7 @@
 
   <!-- 役割を選ぶ -->
   <div class="choose hidden" id="choose">
-    <div class="panel pick" onclick="showJoin()"><div class="t">🙋 参加する</div><div class="d">自分だけのビンゴカードが配られます。ルーレットを一緒に見ながら、出た項目をタップ！コメントもできます。</div></div>
+    <div class="panel pick" onclick="showJoin()"><div class="t">🧃 参加する</div><div class="d">自分だけのビンゴカードが配られます。ルーレットを一緒に見ながら、出た項目をタップ！コメントもできます。</div></div>
     <div class="panel pick" onclick="showHostAuth()"><div class="t">🎛 開催する</div><div class="d">🔑 合言葉を知っている人だけ。マス数と項目を決めて、ルーレットを回します。</div></div>
   </div>
 
@@ -239,10 +266,20 @@
     <div class="panel">
       <div class="p-title">📝 ビンゴの設定</div>
       <div class="ed-gen">
+        <label>種類</label>
+        <div class="sizes" id="kinds"><button data-k="song" class="on">🎵 曲ビンゴ</button><button data-k="num">🔢 数字ビンゴ</button></div>
+      </div>
+      <div class="ed-gen">
         <label>マス数</label>
         <div class="sizes" id="sizes"><button data-s="3">3×3</button><button data-s="4">4×4</button><button data-s="5" class="on">5×5</button><button data-s="6">6×6</button><button data-s="7">7×7</button></div>
         <span class="ed-count" id="sizeNote" style="font-size:11px"></span>
       </div>
+      <div class="ed-gen hidden" id="numOpts">
+        <label>数字の範囲</label>
+        <select id="numRange"><option value="25">1〜25</option><option value="50">1〜50</option><option value="75" selected>1〜75</option><option value="99">1〜99</option></select>
+        <span class="ed-count" style="font-size:11px">ルーレットでこの範囲の数字が1つずつ出ます</span>
+      </div>
+      <div id="songOpts">
       <p class="ed-intro">セトリからランダムで候補を作って、自由に書きかえ・追加・削除できます。曲以外の項目（例：「アンコールあり」「初披露の曲」）もOK。アーティスト欄は空でも大丈夫です。</p>
       <div class="ed-gen">
         <label>候補の数</label>
@@ -255,6 +292,7 @@
       <div class="row" style="margin-top:.7rem">
         <button class="btn ghost sm" onclick="addItem()">＋ 項目を追加</button>
         <button class="btn ghost sm" onclick="clearItems()">すべて消す</button>
+      </div>
       </div>
       <div class="ed-foot">
         <span class="ed-count" id="edCount"></span>
@@ -290,22 +328,23 @@
   <div class="grid-2 hidden" id="playerView">
     <div class="stack">
       <div class="roulette" id="pRoulette"><div class="lbl">ROULETTE</div><div class="r-song" id="pSong">開催者がルーレットを回すのを待っています</div><div class="r-art" id="pArt"></div><div class="r-no" id="pNo"></div></div>
-      <div class="panel">
+      <div class="panel" id="pCardPanel">
         <div class="p-title"><span id="myName"></span> <small>出た項目をタップ</small></div>
         <div class="card-grid" id="card"></div>
         <div class="my-status"><span>BINGO <b id="myLines">0</b></span><span>リーチ <b id="myReach">0</b></span></div>
       </div>
-      <div class="panel"><div class="p-title">出た項目一覧 <small id="pCountDrawn">0個</small></div><div class="drawn" id="pDrawn"></div></div>
+      <div class="panel" id="pDrawnPanel"><div class="p-title">出た項目一覧 <small id="pCountDrawn">0個</small></div><div class="drawn" id="pDrawn"></div></div>
     </div>
     <div class="stack">
-      <div class="panel">
+      <div class="panel" id="pRankPanel">
         <div class="p-title">🏆 BINGO ランキング <small>TOP 10</small></div>
         <div class="rank-list" id="pRank"><div class="empty">まだビンゴの人はいません</div></div>
         <div class="sub-h">NOW REACH ― 今リーチの人</div>
         <div class="reach-list" id="pReach"></div>
       </div>
-      <div class="panel chat"><div class="p-title">💬 コメント</div><div class="chat-log" id="pChat"></div>
-        <form class="chat-form" onsubmit="event.preventDefault();sendChat('p')"><input id="pChatIn" maxlength="80" placeholder="コメントする"><button class="btn sm">送信</button></form></div>
+      <div class="panel chat" id="pChatPanel"><div class="p-title">💬 コメント <small>ボタンでワンタップ送信</small></div><div class="chat-log" id="pChat"></div>
+        <div class="quick" id="pQuick"><button>👏</button><button>🎉</button><button>😂</button><button>おめでとう！</button><button>あと1つ…！</button><button>きた〜！</button></div>
+        <form class="chat-form" onsubmit="event.preventDefault();sendChat('p')"><input id="pChatIn" maxlength="80" placeholder="コメントする" enterkeyhint="send" autocomplete="off"><button class="btn sm">送信</button></form></div>
     </div>
   </div>
 </div>
@@ -317,9 +356,14 @@
 <script>
   // ── セトリから曲を集計（候補づくり用） ──
   const unesc = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  // 曲だけを使う：["曲名", "アーティスト"] の行が曲。{ time: … } の行（トーク・タイムスタンプ）や雑談メモは使わない
+  // アーティスト欄のカッコ書きのメモ（例：「(〇〇ver.)」「（riki x liv）」「(絵文字入りのひとこと)」）は取りのぞく
+  const MEMO_RE = /\s*[（(][^()（）]*(ver|ソロ|音源|キー|コメント|セリフ|乗り遅れ|riki|liv|sekqi|[\u{1F300}-\u{1FAFF}☀-➿])[^()（）]*[)）]/giu;
+  const cleanArtist = a => String(a || '').replace(MEMO_RE, '').trim();
   const songMap = new Map();
-  SETLISTS.forEach((m, mi) => m.sessions.forEach((s, si) => s.songs.forEach(x => {
-    const t = Array.isArray(x) ? x[0] : (x && x.name), a = Array.isArray(x) ? x[1] : (x && x.artist);
+  SETLISTS.forEach((m, mi) => m.sessions.forEach((s, si) => (s.songs || []).forEach(x => {
+    if (!Array.isArray(x)) return;
+    const t = x[0], a = cleanArtist(unesc(x[1]));
     if (!t) return;
     const k = t + '\u0000' + (a || '');
     if (!songMap.has(k)) songMap.set(k, { t: unesc(t), a: unesc(a), n: 0, recent: mi * 100 + si });
@@ -372,6 +416,7 @@
   function playRoulette(prefix, g, drawnCount) {
     const spin = g.spin, items = g.items;
     const box = $(prefix + 'Roulette'), song = $(prefix + 'Song'), art = $(prefix + 'Art'), no = $(prefix + 'No');
+    box.classList.toggle('num', g.kind === 'num');
     const end = spin.at + SPIN_MS;
     const finish = () => {
       box.classList.remove('spinning'); box.classList.add('hit');
@@ -406,6 +451,12 @@
     postChat(prefix === 'h' ? { name: '開催者', text: mask(text), host: true } : { name: me.name, text: mask(text) });
     input.value = '';
   }
+  $('pQuick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !me) return;
+    if (Date.now() - lastSent < 500) return;
+    lastSent = Date.now();
+    postChat({ name: me.name, text: b.textContent });
+  });
   function deleteChat(id) { BK.deleteChat(id).catch(() => toast('削除できませんでした')); }
   function renderChat() {
     const el = role === 'host' ? $('hChat') : role === 'player' ? $('pChat') : null; if (!el) return;
@@ -483,7 +534,18 @@
   }
 
   // ══════════ 開催側：設定 ══════════
-  let draft = [], draftSize = 5;
+  let draft = [], draftSize = 5, draftKind = 'song';
+  $('kinds').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    draftKind = b.dataset.k; writeLocal(DRAFT_KEY + '-kind', draftKind); renderKind(); updateCount();
+  });
+  $('numRange').addEventListener('change', () => { writeLocal(DRAFT_KEY + '-range', +$('numRange').value); updateCount(); });
+  function renderKind() {
+    document.querySelectorAll('#kinds button').forEach(b => b.classList.toggle('on', b.dataset.k === draftKind));
+    $('numOpts').classList.toggle('hidden', draftKind !== 'num');
+    $('songOpts').classList.toggle('hidden', draftKind === 'num');
+  }
+  const numItems = () => Array.from({ length: +$('numRange').value }, (_, i) => ({ t: String(i + 1), a: '' }));
   $('sizes').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     draftSize = +b.dataset.s; writeLocal(DRAFT_KEY + '-size', draftSize); renderSizes(); updateCount();
@@ -496,10 +558,12 @@
     const g = BK.S.game;
     draft = readLocal(DRAFT_KEY) || (g ? g.items.map(x => ({ t: x.t, a: x.a || '' })) : []);
     draftSize = readLocal(DRAFT_KEY + '-size') || (g ? g.size : 5);
+    draftKind = readLocal(DRAFT_KEY + '-kind') || (g && g.kind) || 'song';
+    $('numRange').value = String(readLocal(DRAFT_KEY + '-range') || 75);
     if (!draft.length) genCandidates(true);
     showView('hostSetup');
     $('edCancel').classList.toggle('hidden', !g);
-    renderSizes(); renderEditor();
+    renderSizes(); renderKind(); renderEditor();
   }
   function closeEditor() { showView('hostView'); hostRender(); renderChat(); }
   function saveDraft() { writeLocal(DRAFT_KEY, draft); }
@@ -534,25 +598,26 @@
     return draft.map(x => ({ t: x.t.trim(), a: x.a.trim() })).filter(x => x.t && !seen.has(x.t + '\u0000' + x.a) && seen.add(x.t + '\u0000' + x.a));
   }
   function updateCount() {
-    const n = validItems().length, need = needItems(draftSize), ok = n >= need;
+    const n = draftKind === 'num' ? +$('numRange').value : validItems().length, need = needItems(draftSize), ok = n >= need;
     $('edCount').className = 'ed-count' + (ok ? '' : ' ng');
-    $('edCount').innerHTML = `<b>${n}</b> 項目` + (ok ? '' : `（あと${need - n}個必要）`);
+    $('edCount').innerHTML = `<b>${n}</b> ${draftKind === 'num' ? '個の数字' : '項目'}` + (ok ? '' : draftKind === 'num' ? '（範囲を広げてください）' : `（あと${need - n}個必要）`);
     $('edStart').disabled = !ok;
   }
   async function startWithItems() {
-    const items = validItems(); if (items.length < needItems(draftSize)) return;
+    const items = draftKind === 'num' ? numItems() : validItems(); if (items.length < needItems(draftSize)) return;
     const g = BK.S.game;
     if (g && g.drawn.length && !confirm('今のゲームを終わりにして、新しいゲームを始めますか？\n（参加者のカードとコメントはリセットされます）')) return;
     $('edStart').disabled = true;
     try {
-      await BK.newGame({ id: Date.now().toString(36), size: draftSize, items, drawn: [], spin: null });
+      await BK.newGame({ id: Date.now().toString(36), kind: draftKind, size: draftSize, items, drawn: [], spin: null });
     } catch (e) { $('edStart').disabled = false; return toast('開始できませんでした。もう一度どうぞ'); }
     $('hSong').textContent = '― 準備OK ―'; $('hArt').textContent = ''; $('hNo').textContent = '';
-    $('hRoulette').classList.remove('hit');
+    $('hRoulette').classList.remove('hit', 'num');
     closeEditor();
-    postChat({ sys: 'info', text: `新しいゲーム開始！（${draftSize}×${draftSize}・${items.length}項目）` });
+    const label = draftKind === 'num' ? `数字ビンゴ 1〜${items.length}` : `${items.length}項目`;
+    postChat({ sys: 'info', text: `新しいゲーム開始！（${draftSize}×${draftSize}・${label}）` });
     toast(`${draftSize}×${draftSize}・${items.length}項目でゲームを始めました`);
-    window.fbTrack && fbTrack('bingo_start', { size: draftSize });
+    window.fbTrack && fbTrack('bingo_start', { size: draftSize, kind: draftKind });
   }
 
   // ══════════ 開催側：ゲーム中 ══════════
@@ -688,7 +753,7 @@
       renderCard(); sendStatus();
       BK.joinHistory(g.id).catch(() => {});
       $('pSong').textContent = '開催者がルーレットを回すのを待っています'; $('pArt').textContent = ''; $('pNo').textContent = '';
-      $('pRoulette').classList.remove('hit');
+      $('pRoulette').classList.remove('hit', 'num');
     }
     if (g.spin && g.spin.at !== seenSpinAt) {
       seenSpinAt = g.spin.at;
@@ -696,6 +761,7 @@
     }
     renderDrawn($('pDrawn'), g);
     $('pCountDrawn').textContent = g.drawn.length + '個';
+    paintDrawnCells();
     renderBoard();
   }
   // ビンゴTOP10と、今リーチの人
@@ -723,7 +789,7 @@
   }
   function renderCard() {
     const box = $('card'); box.innerHTML = '';
-    box.className = 'card-grid s' + curGame.size;
+    box.className = 'card-grid s' + curGame.size + (curGame.kind === 'num' ? ' num' : '');
     box.style.gridTemplateColumns = `repeat(${curGame.size}, 1fr)`;
     myCard.forEach((ii, i) => {
       const c = document.createElement('div');
@@ -737,6 +803,13 @@
       box.appendChild(c);
     });
     checkLines(true);
+    paintDrawnCells();
+  }
+  // 出た項目のマスを薄く光らせる（タップするとふつうの「マーク済み」の色になる）
+  function paintDrawnCells() {
+    const g = BK.S.game; if (!g || g.id !== myGameId) return;
+    const drawn = new Set(g.drawn);
+    [...$('card').children].forEach((c, i) => c.classList.toggle('lit', myCard[i] >= 0 && drawn.has(myCard[i])));
   }
   function tapCell(i, c) {
     const g = BK.S.game; if (!g || g.id !== myGameId) return;
