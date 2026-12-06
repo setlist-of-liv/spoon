@@ -205,13 +205,7 @@
     /* スマホは「ルーレット → カード → コメント → ランキング → 出た項目」の順に */
     #playerView .stack { display: contents; }
     /* ルーレットは画面の上に固定（スクロールしても見える） */
-    #pRoulette { position: sticky; top: 0; z-index: 20; padding: .7rem .8rem; border-radius: 0 0 16px 16px; margin: 0 -12px; border-top: none;
-      background: linear-gradient(150deg, #0f3a3a, #0b2233 60%, #142446); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-    #pRoulette .lbl { font-size: 9px; }
-    #pRoulette .r-song { font-size: 1.1rem; min-height: 1.4em; margin-top: 2px; }
-    #pRoulette .r-art { font-size: 11.5px; min-height: 1.2em; }
-    #pRoulette .r-no { margin-top: 0; font-size: 10px; }
-    #pRoulette.num .r-song { font-size: 2.2rem; }
+    #pRoulette { position: sticky; top: 0; z-index: 20; }
     #pRoulette { order: 1; } #pCardPanel { order: 2; } #pChatPanel { order: 3; } #pRankPanel { order: 4; } #pDrawnPanel { order: 5; }
     /* iPhoneで入力欄をタップしたときに画面が拡大されて右にずれるのを防ぐ（16px未満だと自動で拡大される） */
     input, select, textarea, .chat-form input, input.name, .ed-row input { font-size: 16px !important; }
