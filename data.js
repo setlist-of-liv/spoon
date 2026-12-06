@@ -22,14 +22,77 @@
 //  ▼ 更新したら LAST_UPDATED の日付も変えてください（ページ上部の「updated」に出ます）
 // ════════════════════════════════════════════════
 
-const LAST_UPDATED = "2026/11/21";
+const LAST_UPDATED = "2026/12/04";
 
 // 2026年（新しい月が上・各月の中も新しい配信が上）
 const SETLISTS = [
 
+  // ══ December — 12月 ══
+  { id: "m12", name: "December — 12月", sessions: [
+    { id: "s1204", num: "#01", title: "12月4日", songs: [
+      ["Soranji", "Mrs. GREEN APPLE"],
+      ["First Love", "宇多田ヒカル"],
+      ["チャンカパーナ", "NEWS"],
+      ["サウダージ", "ポルノグラフィティ"],
+      ["愛のかたまり", "KinKi Kids"],
+      ["伯方の塩‼︎", ""],
+      ["とくべチュ、して", "=LOVE"],
+      ["シンデレラボーイ", "Saucy Dog"],
+      ["高嶺の花子さん", "back number"],
+      ["Yes！東京", "EBiDAN"],
+      ["GIFT", "Nissy"],
+      ["好きすぎて滅！", "M!LK"],
+      ["優しい光", "EXILE"],
+      ["EYES, NOSE, LIPS(目鼻口) -Japanese ver.-", "SOL (from BIGBANG)"],
+      ["Clock Strikes", "ONE OK ROCK"],
+      ["Dreaming of you", "MY FIRST STORY"],
+    ]},
+  ]},
+
   // ══ November — 11月 ══
   { id: "m11", name: "November — 11月", sessions: [
-    { id: "s1121", num: "#05", title: "11月21日", songs: [
+    { id: "s1129", num: "#09", title: "11月29日", songs: [
+      ["花束", "back number"],
+      ["絶頂讃歌", "和ぬか"],
+      ["サムライハート(Some Like It Hot!!)", "SPYAIR"],
+      ["起死回生STORY", "THE ORAL CIGARETTES"],
+      ["5150", "THE ORAL CIGARETTES"],
+      ["YOKOHAMA blues", "SEKAI NO OWARI"],
+      ["Dropout", "SEKAI NO OWARI"],
+      ["HaruHaru -Japanese ver.-", "BIGBANG"],
+      ["FAKE LOVE", "BTS"],
+      ["LOVE SCENARIO", "iKON"],
+      ["Euphoria", "BTS"],
+      ["Seven feat. Latto", "Jungkook"],
+      ["Dystopia", "ONE OK ROCK"],
+      ["狂乱 Hey Kids!!", "THE ORAL CIGARETTES"],
+      ["SLAVE", "Nissy"],
+      ["Take what you want", "ONE OK ROCK"],
+      ["怪獣", "サカナクション"],
+      ["結び", "Ayumu Imazu"],
+      ["ウエディング", "音田 雅則"],
+      ["星屑ビーナス", "Aimer"],
+      ["115万キロのフィルム", "Official髭男dism"],
+      ["カゲロウ", "ONE OK ROCK"],
+      ["絶対アイドル辞めないで", "=LOVE"],
+      ["Nothing Helps", "ONE OK ROCK"],
+      ["Love Letter", "MY FIRST STORY"],
+    ]},
+    { id: "s1128", num: "#08", title: "11月28日", songs: [
+      ["FEELINGS", "3House"],
+      ["ハロ／ハワユ", "ナノウ"],
+      ["嗚呼、素晴らしきニャン生", "Nem"],
+      ["ネコミミアーカイブ", "糞田舎P"],
+      ["ロスタイムメモリー", "じん"],
+      ["GURU", "じん"],
+      ["レモネード", "nqrse"],
+      ["三日月ステップ", "r-906"],
+      ["ロストワンの号哭", "Neru"],
+      ["アングレイデイズ", "ツミキ"],
+      ["QUEEN", "Kanaria"],
+      ["BRAIN", "Kanaria"],
+    ]},
+    { id: "s1121", num: "#07", title: "11月21日", songs: [
       ["VVS", "nqrse"],
       ["乙女解剖", "DECO*27"],
       ["ベノム", "かいりきベア"],
@@ -39,6 +102,37 @@ const SETLISTS = [
       ["ワールドイズマイン", "ryo"],
       ["Mighty Long Fall", "ONE OK ROCK"],
       ["Save Yourself", "ONE OK ROCK"],
+    ]},
+    { id: "s1120", num: "#06", title: "11月20日", songs: [
+      ["雪にひまわり", "△"],
+      ["Lovers Again", "EXILE"],
+      ["ALL MINE", "藤田織也"],
+      ["VVS", "nqrse"],
+      ["pupa", "なとり"],
+      ["結び", "Ayumu Imazu"],
+      ["Subtitle", "Official髭男dism"],
+      ["夜撫でるメノウ", "Ayase"],
+      ["snow jam", "Rin音"],
+      ["I I I", "宝鐘マリンとKobo Kanaeru (Sekqiさん音源ver.)"],
+      ["ホシアイ", "レフティーモンスターP"],
+    ]},
+    { id: "s1113", num: "#05", title: "11月13日", songs: [
+      ["ヒバナ", "DECO*27"],
+      ["ジブラ", "すりぃ"],
+      ["Casino", "Azari"],
+      ["炎上アリス", "マイキP"],
+      ["from Y to Y", "ジミーサムP"],
+      ["しわ", "buzzG"],
+      ["しわあわせ", "Vaundy"],
+      ["Let Go", "BTS"],
+      ["Euphoria", "BTS"],
+      ["Just The Way You Are", "Bruno Mars"],
+      ["HOT LIMIT", "T.M.Revolution"],
+      ["夏の半券", "みきとP"],
+      ["EYES, NOSE, LIPS(目鼻口) -Japanese ver.-", "SOL (from BIGBANG)"],
+      ["虹", "二宮和也"],
+      ["クリスマスソング", "back number"],
+      ["君のいない夜を越えて", "MY FIRST STORY"],
     ]},
     { id: "s1111", num: "#04", title: "11月11日", songs: [
       ["pupa", "なとり"],
