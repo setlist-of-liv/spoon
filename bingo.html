@@ -339,6 +339,18 @@
       <form class="chat-form" onsubmit="event.preventDefault();sendChat('h')"><input id="hChatIn" maxlength="80" placeholder="開催者としてコメント"><button class="btn sm">送信</button></form></div>
   </div>
 
+  <!-- 開催側：終了したビンゴの記録 -->
+  <div class="editor hidden" id="hostEnded">
+    <div class="stack">
+      <div class="roulette hit"><div class="lbl">FINISHED</div><div class="r-song">🏁 終了したビンゴの記録</div><div class="r-art" id="eInfo"></div></div>
+      <div class="row">
+        <button class="btn" onclick="hostAgain()">📝 新しいビンゴを開催する</button>
+        <button class="btn ghost" onclick="leaveEnded()">最初の画面へ</button>
+      </div>
+      <div class="panel"><div class="p-title">🏆 最終結果 <small id="eCount">0人</small></div><div class="rank-list" id="eRank"></div></div>
+    </div>
+  </div>
+
   <!-- 参加側 -->
   <div class="grid-2 hidden" id="playerView">
     <div class="stack">
@@ -404,7 +416,7 @@
   const readLocal = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const writeLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let role = null, BK = null;
-  const VIEWS = ['loading', 'notReady', 'choose', 'hostAuth', 'join', 'hostSetup', 'hostView', 'playerView'];
+  const VIEWS = ['loading', 'notReady', 'choose', 'hostAuth', 'join', 'hostSetup', 'hostView', 'hostEnded', 'playerView'];
   const showView = id => VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
 
   function toast(msg, gold) {
@@ -573,14 +585,47 @@
     const g = BK.S.game;
     if (g && !g.endedAt) {
       await BK.patchGame({ endedAt: BK.now() }).catch(() => {});
-      await postChat({ sys: 'info', text: '🏁 ビンゴ終了！参加ありがとうございました' });
+      await BK.clearChat().catch(() => {});   // コメントは終了と同時に消す（次の開催はまっさらから）
     }
     role = null;   // 「開催中」のしるしを消したときに、開催者へ自動で戻らないようにする
     sessionStorage.removeItem('lb-host-ok');
     await BK.releaseHost().catch(() => {});
-    sessionStorage.removeItem('lb-host-ok');
-    location.reload();
+    sessionStorage.setItem('lb-host-ended', '1');
+    showEnded();
   }
+
+  // ── 終了したビンゴの記録（開催側だけ。次のビンゴを始めるまでコメントと結果を見られる） ──
+  function showEnded() {
+    role = 'ended';
+    $('roleTag').textContent = '終了'; $('roleTag').classList.remove('hidden');
+    showView('hostEnded'); renderEnded();
+  }
+  function renderEnded() {
+    const g = BK.S.game;
+    if (!g) { $('eInfo').textContent = '記録はありません'; $('eRank').innerHTML = ''; $('eCount').textContent = '0人'; return; }
+    $('eInfo').textContent = `${gameName()}・${g.size}×${g.size}・出た項目 ${g.drawn.length}個`;
+    const ps = playersOf(g).sort(rankSort);
+    $('eCount').textContent = ps.length + '人';
+    const box = $('eRank'); box.innerHTML = ps.length ? '' : '<div class="empty">参加者はいませんでした</div>';
+    let order = 0;
+    ps.forEach(p => {
+      const d = document.createElement('div');
+      d.innerHTML = '<span class="o"></span><span class="nm"></span><span class="ln"></span>';
+      if (p.lines > 0) { order++; d.querySelector('.o').textContent = ['🥇', '🥈', '🥉'][order - 1] || order + '位'; d.querySelector('.ln').textContent = `BINGO ×${p.lines}`; }
+      else { d.style.opacity = '.7'; d.querySelector('.ln').textContent = p.reach > 0 ? `リーチ ${p.reach}` : ''; }
+      d.querySelector('.nm').textContent = p.name;
+      box.appendChild(d);
+    });
+  }
+  async function hostAgain() {
+    const r = await BK.resumeHost().catch(() => 'error');
+    if (r === 'busy') return toast('いま別の人が開催中です');
+    if (r !== 'ok') { sessionStorage.removeItem('lb-host-ended'); return showHostAuth(); }
+    sessionStorage.removeItem('lb-host-ended');
+    sessionStorage.setItem('lb-host-ok', '1');
+    enterHost();
+  }
+  function leaveEnded() { sessionStorage.removeItem('lb-host-ended'); location.reload(); }
 
   // ══════════ 開催側：設定 ══════════
   let draft = [], draftSize = 5, draftKind = 'song';
@@ -950,6 +995,7 @@
     BK.onChange(kind => {
       if (kind === 'game') renderName();
       if (kind === 'chat') renderChat();
+      if (role === 'ended' && (kind === 'game' || kind === 'players')) renderEnded();
       if (role === 'host') {
         if ((kind === 'game' || kind === 'players') && !$('hostView').classList.contains('hidden')) hostRender();
         if (kind === 'host') {
@@ -965,6 +1011,7 @@
     });
     const name = localStorage.getItem('lb-name');
     if (sessionStorage.getItem('lb-joined') === '1' && name) { me = { pid: BK.uid, name }; startPlayer(); }
+    else if (sessionStorage.getItem('lb-host-ended') === '1') showEnded();
     else if (sessionStorage.getItem('lb-host-ok') === '1') BK.resumeHost().then(r => r === 'ok' ? enterHost() : showHostAuth());
     else if (new URLSearchParams(location.search).has('join')) showJoin();   // 参加用URLから来た人
     else showView('choose');
@@ -1005,6 +1052,7 @@
       async setPlayer(p) { const all = rd(K.players) || {}; all[uid] = p; set('players', all); },
       async postChat(m) { const log = rd(K.chat) || []; log.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), uid, at: Date.now(), ...m }); set('chat', log.slice(-100)); },
       async deleteChat(id) { set('chat', (rd(K.chat) || []).filter(m => m.id !== id)); },
+      async clearChat() { set('chat', []); },
       async joinHistory() {},
     };
     return BK;
@@ -1076,6 +1124,7 @@
         await D.update(D.ref(db), { ['chat/' + id]: { ...clean(m), uid, at: TS }, ['chatLast/' + uid]: TS });
       },
       async deleteChat(id) { await D.remove(D.ref(db, 'chat/' + id)); },
+      async clearChat() { await D.remove(D.ref(db, 'chat')); },
       async joinHistory(gid) { await D.set(D.ref(db, 'history/' + gid + '/players/' + uid), true); },
     };
   }
