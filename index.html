@@ -2094,16 +2094,26 @@ function playBalloon(n) {
     display: flex; align-items: center; justify-content: center; transition: box-shadow .2s;
   }
   .dice-fab:hover { box-shadow: 0 4px 24px rgba(62,224,192,0.55); }
-  .dice-face { font-size: 26px; line-height: 1; display: inline-block; }
-  .dice-fab.rolling .dice-face { animation: diceRoll 0.9s cubic-bezier(.3,.7,.4,1); }
-  @keyframes diceRoll {
-    0%   { transform: translate(0,0) rotate(0deg); }
-    20%  { transform: translate(-6px,-16px) rotate(200deg); }
-    40%  { transform: translate(4px,0) rotate(400deg); }
-    55%  { transform: translate(-3px,-8px) rotate(560deg); }
-    70%  { transform: translate(2px,0) rotate(660deg); }
-    85%  { transform: translate(0,-3px) rotate(705deg); }
-    100% { transform: translate(0,0) rotate(720deg); }
+  .dice-face { font-size: 26px; line-height: 1; display: inline-block; will-change: rotate, translate; }
+  /* 回転とジャンプを別々に動かして、カクつかずになめらかに回す */
+  .dice-fab.rolling .dice-face {
+    animation: diceSpin 0.9s cubic-bezier(.15,.65,.3,1), diceHop 0.9s linear;
+  }
+  @keyframes diceSpin {
+    from { rotate: 0deg; }
+    to   { rotate: 720deg; }
+  }
+  @keyframes diceHop {
+    0%   { translate: 0 0;        animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+    22%  { translate: -4px -16px; animation-timing-function: cubic-bezier(.5,0,.7,.4); }
+    44%  { translate: 3px 0;      animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+    60%  { translate: -2px -7px;  animation-timing-function: cubic-bezier(.5,0,.7,.4); }
+    75%  { translate: 1px 0;      animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+    86%  { translate: 0 -2px;     animation-timing-function: cubic-bezier(.5,0,.7,.4); }
+    100% { translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dice-fab.rolling .dice-face { animation-duration: 0.01s; }
   }
   .dice-card {
     position: fixed; right: 1.5rem; bottom: calc(1.5rem + 66px); z-index: 60;
