@@ -596,7 +596,8 @@
     navigator.share({ title: name, text: `${name}開催中！ここから参加してね🎰`, url: joinUrl() }).catch(() => {});
   }
   // ビンゴの名前（開催側が設定。空なら「歌枠ビンゴ」）
-  const gameName = () => (BK && BK.S.game && BK.S.game.title) || '歌枠ビンゴ';
+  // 見出しの名前：開催中のゲームの名前。終わったゲームや開催していないときは「歌枠ビンゴ」
+  const gameName = () => { const g = BK && BK.S.game; return (g && !g.endedAt && g.title) || '歌枠ビンゴ'; };
   function renderName() {
     const n = gameName();
     $('gameName').textContent = n;
@@ -632,7 +633,7 @@
   function renderEnded() {
     const g = BK.S.game;
     if (!g) { $('eInfo').textContent = '記録はありません'; $('eRank').innerHTML = ''; $('eCount').textContent = '0人'; return; }
-    $('eInfo').textContent = `${gameName()}・${g.size}×${g.size}・出た項目 ${g.drawn.length}個`;
+    $('eInfo').textContent = `${g.title || '歌枠ビンゴ'}・${g.size}×${g.size}・出た項目 ${g.drawn.length}個`;
     const ps = playersOf(g).sort(rankSort);
     $('eCount').textContent = ps.length + '人';
     const box = $('eRank'); box.innerHTML = ps.length ? '' : '<div class="empty">参加者はいませんでした</div>';
@@ -1039,6 +1040,12 @@
       }
     });
     const name = localStorage.getItem('lb-name');
+    // ビンゴが終わっている（または開催していない）ときに、サイトのリンクなどから来たら最初の画面にする。
+    // ページの再読み込みのときだけ、さっきまでの終了画面をそのまま出す。
+    const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    const isReload = nav.type === 'reload';
+    const g0 = BK.S.game, over = !g0 || !!g0.endedAt;
+    if (over && !isReload) { sessionStorage.removeItem('lb-joined'); sessionStorage.removeItem('lb-host-ended'); }
     if (sessionStorage.getItem('lb-joined') === '1' && name) { me = { pid: BK.uid, name }; startPlayer(); }
     else if (sessionStorage.getItem('lb-host-ended') === '1') showEnded();
     else if (sessionStorage.getItem('lb-host-ok') === '1') BK.resumeHost().then(r => r === 'ok' ? enterHost() : showHostAuth());
