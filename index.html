@@ -962,6 +962,56 @@
     </div>
   </div>
 
+  <!-- MINIGAME BLOCK -->
+  <div class="game-block" id="gameBlock">
+    <button class="game-toggle" onclick="toggleGameBlock()">
+      <span class="game-toggle-label">🎮 ミニゲーム <span class="game-live hidden" data-live="bingo">● ビンゴ開催中</span></span>
+      <span class="game-toggle-chevron">▾</span>
+    </button>
+    <div class="game-body">
+      <a class="game-card" href="bingo.html">
+        <span class="game-ico">🎰</span>
+        <span class="game-txt">
+          <span class="game-name">歌枠ビンゴ <span class="game-live hidden" data-live="bingo">● 開催中</span></span>
+          <span class="game-desc">ルーレットで出た曲をタップしてビンゴを目指そう！みんなでコメントしながら遊べます。</span>
+        </span>
+        <span class="game-go">遊ぶ →</span>
+      </a>
+      <a class="game-card" href="quiz.html">
+        <span class="game-ico">🎤</span>
+        <span class="game-txt">
+          <span class="game-name">アーティスト当てクイズ</span>
+          <span class="game-desc">歌枠で歌われた曲のアーティストは誰？全10問・4択に挑戦！</span>
+        </span>
+        <span class="game-go">遊ぶ →</span>
+      </a>
+    </div>
+  </div>
+
+  <style>
+    /* ── MINIGAME BLOCK ── */
+    .game-block { margin: .75rem 0 .5rem; border: 1px solid rgba(160,255,230,.18); border-radius: 8px; overflow: hidden; }
+    .game-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.25rem;
+      background: rgba(62,224,192,.07); border: none; cursor: pointer; }
+    .game-toggle-label { font: 700 13px 'Noto Sans JP', monospace; color: #6ff0d4; letter-spacing: .05em; }
+    .game-toggle-chevron { font-size: 12px; color: #6ff0d4; transition: transform .3s ease; }
+    .game-block.open .game-toggle-chevron { transform: rotate(180deg); }
+    .game-body { display: none; padding: 1rem; gap: 8px; background: rgba(62,224,192,.03); border-top: 1px solid rgba(160,255,230,.12); }
+    .game-block.open .game-body { display: grid; }
+    .game-card { display: flex; align-items: center; gap: 12px; padding: .8rem 1rem; border-radius: 12px; text-decoration: none;
+      background: rgba(160,255,230,.05); border: 1px solid rgba(160,255,230,.14); transition: background .15s; }
+    @media (hover:hover) { a.game-card:hover { background: rgba(160,255,230,.1); } }
+    .game-ico { font-size: 22px; flex-shrink: 0; }
+    .game-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .game-name { font: 700 14px 'Noto Sans JP', sans-serif; color: #fff; }
+    .game-live { font: 600 10px 'DM Mono', 'Noto Sans JP', monospace; color: #ff8a9a; margin-left: 6px; letter-spacing: .05em; animation: gameLive 1.6s ease-in-out infinite; }
+    .game-live.hidden { display: none; }
+    @keyframes gameLive { 50% { opacity: .45; } }
+    .game-desc { font-size: 11.5px; color: #7fa8a3; line-height: 1.5; }
+    .game-go { font: 700 12px 'Noto Sans JP', sans-serif; color: #062420; background: linear-gradient(90deg,#3ee0c0,#7ab8ff);
+      border-radius: 100px; padding: 6px 14px; white-space: nowrap; flex-shrink: 0; }
+  </style>
+
   <style>
 
     .countdown-section {
@@ -1802,6 +1852,7 @@
 
 <footer>
   liv's Setlist Records · 2026 · updated regularly
+  <div style="font-size:10px;opacity:.7;margin-top:4px">※このサイトでは、アクセス数を知るためにGoogleアナリティクスを使っています。</div>
 </footer>
 
 <!-- FALLING BUNNIES -->
@@ -2260,5 +2311,36 @@ function playBalloon(n) {
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=swap" rel="stylesheet">
 
+<!-- ══ MINIGAME：開催中の表示（Firebaseを見て、ビンゴの開催中だけ「● 開催中」を出す） ══ -->
+<script src="firebase-config.js"></script>
+<script>
+  function toggleGameBlock() {
+    const b = document.getElementById('gameBlock');
+    b.classList.toggle('open');
+    if (b.classList.contains('open') && window.checkBingoLive) window.checkBingoLive();
+  }
+</script>
+<script type="module">
+  import { configured, database } from './firebase-init.js';
+  // サイトを見ている人がずっと接続したままにならないよう、確認するときだけ一瞬つなぐ
+  let fb = null, busy = false;
+  async function checkBingoLive() {
+    if (!configured || busy) return;
+    busy = true;
+    try {
+      fb = fb || await database();
+      const { D, db } = fb;
+      D.goOnline(db);
+      const host = (await D.get(D.ref(db, 'host'))).val();
+      const live = !!(host && Date.now() - host.at < 90000);
+      document.querySelectorAll('[data-live="bingo"]').forEach(el => el.classList.toggle('hidden', !live));
+      D.goOffline(db);
+    } catch (e) {}
+    busy = false;
+  }
+  window.checkBingoLive = checkBingoLive;
+  checkBingoLive();
+  setInterval(() => { if (!document.hidden) checkBingoLive(); }, 60000);
+</script>
 </body>
 </html>

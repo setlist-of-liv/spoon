@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歌枠ビンゴ | liv's Setlist Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=DM+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg1: rgba(160,255,230,0.045); --bg2: rgba(160,255,230,0.08);
+    --border: rgba(160,255,230,0.09); --border2: rgba(160,255,230,0.18);
+    --text: #e3f5f2; --text2: #7fa8a3; --text3: #5a807b;
+    --accent: #6ff0d4; --accent-dim: rgba(62,224,192,0.13);
+    --grad: linear-gradient(90deg, #3ee0c0, #7ab8ff); --ng: #ff8a9a; --gold: #ffd36b;
+  }
+  body { background: radial-gradient(ellipse at top, #0f2e30 0%, #071415 65%) fixed; color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300; line-height: 1.6; min-height: 100vh; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 1.25rem 16px 3rem; }
+  .back { display: inline-block; font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; color: var(--text2); text-decoration: none; margin-bottom: .8rem; }
+  .back:hover { color: var(--accent); }
+  .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .eye { font: 500 10px 'DM Mono', monospace; letter-spacing: .3em; color: var(--accent); }
+  h1 { font: 800 1.6rem 'Inter', 'Noto Sans JP', sans-serif; color: #fff; letter-spacing: -.02em; }
+  .role-tag { font: 600 11px 'Noto Sans JP', sans-serif; color: #062420; background: var(--grad); border-radius: 100px; padding: 2px 10px; }
+  .panel { background: var(--bg1); border: 1px solid var(--border2); border-radius: 18px; padding: 1.1rem 1.2rem; }
+  .p-title { font: 700 13px 'Noto Sans JP', sans-serif; color: #fff; margin-bottom: .6rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .p-title small { font: 400 11px 'DM Mono', monospace; color: var(--text2); }
+  .btn { font: 700 13px 'Noto Sans JP', sans-serif; color: #062420; background: var(--grad); border: none; border-radius: 100px; padding: 10px 22px; cursor: pointer; box-shadow: 0 0 16px rgba(62,224,192,.25); }
+  .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .btn.ghost { color: var(--text); background: var(--bg1); border: 1px solid var(--border2); box-shadow: none; font-weight: 500; }
+  .btn.sm { font-size: 12px; padding: 7px 14px; }
+  .hidden { display: none !important; }
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+  .stack { display: grid; gap: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .loading { text-align: center; color: var(--text2); font-size: 13px; padding: 3rem 0; }
+
+  /* 役割選択 */
+  .choose { max-width: 520px; margin: 2rem auto; display: grid; gap: 12px; }
+  .choose .panel.pick { cursor: pointer; transition: background .15s; }
+  .choose .panel.pick:hover { background: var(--bg2); }
+  .choose .t { font: 700 16px 'Noto Sans JP', sans-serif; color: #fff; }
+  .choose .d { font-size: 12px; color: var(--text2); }
+
+  /* 項目エディタ */
+  .editor { max-width: 760px; margin: 0 auto; }
+  .ed-intro { font-size: 12px; color: var(--text2); margin-bottom: .9rem; }
+  .ed-gen { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--border); margin-bottom: .9rem; }
+  .ed-gen label { font-size: 12px; color: var(--text2); }
+  .sizes { display: inline-flex; flex-wrap: wrap; padding: 3px; background: rgba(255,255,255,.03); border: 1px solid var(--border2); border-radius: 100px; }
+  .sizes button { font: 600 12px 'Inter', sans-serif; color: var(--text2); background: none; border: none; padding: 5px 12px; border-radius: 100px; cursor: pointer; }
+  .sizes button.on { background: var(--grad); color: #062420; }
+  select { font: 400 12px 'Noto Sans JP', sans-serif; color: #fff; background: #0d2627; border: 1px solid var(--border2); border-radius: 10px; padding: 6px 8px; }
+  .ed-list { display: grid; gap: 5px; max-height: 46vh; overflow: auto; padding-right: 2px; }
+  .ed-row { display: grid; grid-template-columns: 26px 1.4fr 1fr 30px; gap: 6px; align-items: center; }
+  .ed-row .no { font: 600 10px 'Inter', sans-serif; color: var(--text3); text-align: right; }
+  .ed-row input { width: 100%; font: 400 13px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; outline: none; }
+  .ed-row input:focus { border-color: var(--accent); }
+  .ed-row input.art { font-size: 12px; color: var(--text2); }
+  .ed-row .del { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text2); cursor: pointer; height: 32px; }
+  .ed-row .del:hover { color: var(--ng); border-color: var(--ng); }
+  .ed-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 1rem; }
+  .ed-count { font: 500 12px 'DM Mono', monospace; color: var(--text2); }
+  .ed-count b { color: var(--accent); font-size: 15px; }
+  .ed-count.ng b { color: var(--ng); }
+
+  /* ルーレット */
+  .roulette { position: relative; text-align: center; padding: 1.5rem 1rem; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(150deg, #0f3a3a, #0b2233 60%, #142446); border: 1px solid var(--border2); }
+  .roulette .lbl { font: 500 10px 'DM Mono', monospace; letter-spacing: .3em; color: var(--accent); }
+  .r-song { font: 800 1.5rem 'Noto Sans JP', sans-serif; color: #fff; line-height: 1.3; margin-top: 8px; min-height: 2.1em; word-break: break-word; }
+  .r-art { font-size: 13px; color: var(--text2); min-height: 1.4em; }
+  .roulette.spinning .r-song, .roulette.spinning .r-art { filter: blur(1px); opacity: .8; }
+  .roulette.hit { box-shadow: 0 0 0 2px var(--accent) inset, 0 0 26px rgba(62,224,192,.35); }
+  .r-no { font: 600 11px 'DM Mono', monospace; color: var(--text2); margin-top: 6px; }
+
+  /* 出た項目一覧 */
+  .drawn { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+  .drawn div { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.03); }
+  .drawn .n { font: 600 10px 'Inter', sans-serif; color: var(--accent); width: 22px; flex-shrink: 0; }
+  .drawn .t { flex: 1; min-width: 0; color: #fff; }
+  .drawn .a { font-size: 10.5px; color: var(--text2); text-align: right; }
+  .drawn div.new { background: var(--accent-dim); }
+  .empty { font-size: 12px; color: var(--text3); padding: 6px 2px; }
+
+  /* ランキング・リーチ */
+  .rank-list { display: grid; gap: 4px; }
+  .rank-list div { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 6px 10px; border-radius: 10px; background: rgba(255,211,107,.06); border: 1px solid rgba(255,211,107,.2); }
+  .rank-list .o { font: 800 12px 'Inter', sans-serif; color: var(--gold); width: 30px; }
+  .rank-list .nm { flex: 1; min-width: 0; color: #fff; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-list .ln { font: 700 10px 'Inter', sans-serif; color: var(--gold); }
+  .rank-list div.me { box-shadow: 0 0 0 1px var(--gold); }
+  .rank-list .empty { background: none; border: none; }
+  .reach-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .reach-list span { font-size: 12px; color: var(--accent); background: var(--accent-dim); border-radius: 100px; padding: 3px 10px; }
+  .reach-list span.none { background: none; color: var(--text3); padding: 0; }
+  .sub-h { font: 500 10px 'DM Mono', monospace; letter-spacing: .2em; color: var(--text2); margin: .9rem 0 .3rem; }
+
+  /* コメント */
+  .chat { display: flex; flex-direction: column; height: 360px; }
+  .chat-log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+  .msg { font-size: 13px; line-height: 1.45; display: flex; gap: 8px; align-items: flex-start; }
+  .msg .who { font-weight: 700; color: var(--accent); white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+  .msg.host .who { color: #9cc8ff; }
+  .msg .txt { color: #fff; word-break: break-word; flex: 1; }
+  .msg .del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 11px; padding: 0 2px; }
+  .msg .del:hover { color: var(--ng); }
+  .msg.sys { justify-content: center; }
+  .msg.sys .txt { flex: none; font-size: 12px; font-weight: 500; color: var(--accent); background: var(--accent-dim); border-radius: 100px; padding: 3px 12px; }
+  .msg.sys.bingo .txt { color: #3a2a00; background: var(--gold); font-weight: 700; }
+  .msg.sys.info .txt { color: var(--text2); background: rgba(255,255,255,.04); }
+  .chat-form { display: flex; gap: 6px; margin-top: 10px; }
+  .chat-form input { flex: 1; min-width: 0; font: 400 13px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 100px; padding: 8px 14px; outline: none; }
+  .chat-form input:focus { border-color: var(--accent); }
+
+  /* 参加者一覧（開催側） */
+  .players { display: grid; gap: 6px; max-height: 320px; overflow: auto; }
+  .pl { border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--border); font-size: 13px; overflow: hidden; }
+  .pl-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+  .pl.is-bingo .pl-head { cursor: pointer; }
+  .pl .nm { flex: 1; min-width: 0; color: #fff; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl .st { font: 500 11px 'DM Mono', monospace; color: var(--text2); white-space: nowrap; }
+  .pl .badge { font: 800 11px 'Inter', sans-serif; border-radius: 100px; padding: 2px 9px; white-space: nowrap; }
+  .pl.is-bingo { border-color: var(--gold); background: rgba(255,211,107,.06); }
+  .pl.is-bingo .badge { background: var(--gold); color: #3a2a00; }
+  .pl.reach .badge { background: var(--accent-dim); color: var(--accent); }
+  .pl .ord { font: 800 12px 'Inter', sans-serif; color: var(--gold); width: 30px; }
+  .pl .chev { color: var(--gold); font-size: 11px; transition: transform .2s; }
+  .pl.open .chev { transform: rotate(180deg); }
+  .pl-detail { display: none; padding: 0 12px 12px; }
+  .pl.open .pl-detail { display: block; }
+  .verify { font-size: 11.5px; margin-bottom: 8px; }
+  .verify.ok { color: var(--accent); }
+  .verify.ng { color: var(--ng); }
+  .lines { display: grid; gap: 6px; margin-bottom: 10px; }
+  .line-box { background: rgba(255,211,107,.06); border: 1px solid rgba(255,211,107,.25); border-radius: 10px; padding: 7px 10px; }
+  .line-box .lt { font: 700 10px 'DM Mono', monospace; letter-spacing: .1em; color: var(--gold); margin-bottom: 3px; }
+  .line-box ol { list-style: none; display: grid; gap: 1px; }
+  .line-box li { font-size: 12px; color: #fff; display: flex; gap: 6px; }
+  .line-box li .a { color: var(--text2); font-size: 10.5px; margin-left: auto; text-align: right; }
+  .line-box li.free { color: var(--accent); }
+  .mini { display: grid; gap: 3px; max-width: 300px; }
+  .mini div { aspect-ratio: 1; border-radius: 5px; background: rgba(255,255,255,.03); border: 1px solid var(--border); font-size: 7.5px; line-height: 1.15; color: var(--text3);
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; overflow: hidden; word-break: break-all; }
+  .mini div.on { background: rgba(62,224,192,.2); color: #fff; border-color: rgba(111,240,212,.5); }
+  .mini div.ln { box-shadow: 0 0 0 1.5px var(--gold) inset; }
+  .mini div.fr { background: var(--grad); color: #062420; font-weight: 800; }
+
+  /* カード（参加者） */
+  .card-grid { display: grid; gap: 5px; }
+  .cell { aspect-ratio: 1; background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 10px; padding: 4px; cursor: pointer; user-select: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; transition: background .15s, transform .1s; }
+  .cell:active { transform: scale(.95); }
+  .cell .s { font-size: 10.5px; font-weight: 500; color: var(--text); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
+  .cell .a { font-size: 8.5px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .card-grid.s3 .cell .s { font-size: 13px; }
+  .card-grid.s3 .cell .a { font-size: 10px; }
+  .card-grid.s4 .cell .s { font-size: 11.5px; }
+  .card-grid.s6 .cell .s, .card-grid.s7 .cell .s { font-size: 9.5px; -webkit-line-clamp: 4; }
+  .card-grid.s7 .cell .a { display: none; }
+  .card-grid.s6, .card-grid.s7 { gap: 3px; }
+  .card-grid.s6 .cell, .card-grid.s7 .cell { border-radius: 7px; padding: 2px; }
+  .cell.on { background: rgba(62,224,192,.22); border-color: var(--accent); }
+  .cell.on .s { color: #fff; }
+  .cell.free { background: var(--grad); border: none; cursor: default; }
+  .cell.free .s { color: #062420; font: 800 12px 'Inter', sans-serif; }
+  .cell.line { box-shadow: 0 0 0 2px var(--gold) inset, 0 0 12px rgba(255,211,107,.35); }
+  .cell.nope { animation: nope .35s; }
+  @keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .my-status { display: flex; gap: 14px; align-items: center; margin-top: .8rem; font: 500 12px 'DM Mono', monospace; color: var(--text2); flex-wrap: wrap; }
+  .my-status b { color: var(--accent); font-size: 15px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; transition: all .3s; z-index: 50;
+    background: rgba(10,34,35,.96); border: 1px solid var(--border2); border-radius: 100px; padding: 9px 18px; font-size: 13px; color: #fff; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.gold { border-color: var(--gold); color: var(--gold); font-weight: 700; }
+  input.name { width: 100%; font: 400 15px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 12px; padding: 11px 14px; margin: .6rem 0 .9rem; outline: none; }
+  input.name:focus { border-color: var(--accent); }
+  .share-row { display: flex; gap: 6px; }
+  .share-row input { flex: 1; min-width: 0; font: 400 12px 'DM Mono', monospace; color: var(--accent); background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 100px; padding: 7px 12px; outline: none; }
+  .err { font-size: 12px; color: var(--ng); margin-top: .7rem; }
+  footer { text-align: center; font: 400 10.5px 'Noto Sans JP', sans-serif; color: var(--text3); padding: 1.5rem 16px 2rem; }
+
+  @media (max-width: 760px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .card-grid.s5 .cell .s { font-size: 9px; }
+    .card-grid.s5 .cell .a, .card-grid.s6 .cell .a { display: none; }
+    .card-grid.s6 .cell .s { font-size: 8px; }
+    .card-grid.s7 .cell .s { font-size: 7px; line-height: 1.15; }
+    .sizes button { padding: 5px 9px; }
+    .r-song { font-size: 1.25rem; }
+    .chat { height: 300px; }
+    .ed-row { grid-template-columns: 22px 1fr 30px; }
+    .ed-row input.art { grid-column: 2; }
+    .ed-row .del { grid-row: 1 / span 2; grid-column: 3; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← liv's Setlist Records</a>
+  <div class="head"><div><div class="eye">SETLIST BINGO LIVE</div><h1>歌枠ビンゴ</h1></div><span class="role-tag hidden" id="roleTag"></span></div>
+
+  <div class="loading" id="loading">読み込み中…</div>
+
+  <!-- 準備中（Firebaseの設定がまだのとき） -->
+  <div class="choose hidden" id="notReady">
+    <div class="panel"><div class="t">🛠 ただいま準備中です</div><div class="d">もうしばらくお待ちください。</div></div>
+  </div>
+
+  <!-- 役割を選ぶ -->
+  <div class="choose hidden" id="choose">
+    <div class="panel pick" onclick="showJoin()"><div class="t">🙋 参加する</div><div class="d">自分だけのビンゴカードが配られます。ルーレットを一緒に見ながら、出た項目をタップ！コメントもできます。</div></div>
+    <div class="panel pick" onclick="showHostAuth()"><div class="t">🎛 開催する</div><div class="d">🔑 合言葉を知っている人だけ。マス数と項目を決めて、ルーレットを回します。</div></div>
+  </div>
+
+  <!-- 開催：合言葉 -->
+  <div class="choose hidden" id="hostAuth">
+    <div class="panel">
+      <div class="t">🔑 開催用の合言葉</div>
+      <input class="name" id="passInput" type="password" maxlength="40" placeholder="合言葉を入力" autocomplete="off" onkeydown="if(event.key==='Enter')checkPass()">
+      <div class="row"><button class="btn" id="passBtn" onclick="checkPass()">開催する</button><button class="btn ghost" onclick="backToChoose()">もどる</button></div>
+      <div class="err hidden" id="passErr"></div>
+    </div>
+  </div>
+
+  <!-- 参加：名前入力 -->
+  <div class="choose hidden" id="join">
+    <div class="panel">
+      <div class="t">ニックネームを入れて参加</div>
+      <input class="name" id="nameInput" maxlength="16" placeholder="例：ゆっけ" onkeydown="if(event.key==='Enter')joinGame()">
+      <div class="row"><button class="btn" onclick="joinGame()">参加する</button><button class="btn ghost" onclick="backToChoose()">もどる</button></div>
+    </div>
+  </div>
+
+  <!-- 開催側：項目の登録 -->
+  <div class="editor hidden" id="hostSetup">
+    <div class="panel">
+      <div class="p-title">📝 ビンゴの設定</div>
+      <div class="ed-gen">
+        <label>マス数</label>
+        <div class="sizes" id="sizes"><button data-s="3">3×3</button><button data-s="4">4×4</button><button data-s="5" class="on">5×5</button><button data-s="6">6×6</button><button data-s="7">7×7</button></div>
+        <span class="ed-count" id="sizeNote" style="font-size:11px"></span>
+      </div>
+      <p class="ed-intro">セトリからランダムで候補を作って、自由に書きかえ・追加・削除できます。曲以外の項目（例：「アンコールあり」「初披露の曲」）もOK。アーティスト欄は空でも大丈夫です。</p>
+      <div class="ed-gen">
+        <label>候補の数</label>
+        <select id="genCount"><option>12</option><option>20</option><option>30</option><option selected>40</option><option>60</option><option>80</option></select>
+        <label>選び方</label>
+        <select id="genFrom"><option value="top">よく歌う曲から</option><option value="all">全曲から</option><option value="recent">最近歌った曲から</option></select>
+        <button class="btn sm" onclick="genCandidates()">🎲 ランダムで候補を作る</button>
+      </div>
+      <div class="ed-list" id="edList"></div>
+      <div class="row" style="margin-top:.7rem">
+        <button class="btn ghost sm" onclick="addItem()">＋ 項目を追加</button>
+        <button class="btn ghost sm" onclick="clearItems()">すべて消す</button>
+      </div>
+      <div class="ed-foot">
+        <span class="ed-count" id="edCount"></span>
+        <div class="row">
+          <button class="btn ghost" id="edCancel" onclick="closeEditor()">キャンセル</button>
+          <button class="btn" id="edStart" onclick="startWithItems()">この設定でゲーム開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 開催側：ゲーム中 -->
+  <div class="grid-2 hidden" id="hostView">
+    <div class="stack">
+      <div class="roulette" id="hRoulette"><div class="lbl">ROULETTE</div><div class="r-song" id="hSong">― 準備OK ―</div><div class="r-art" id="hArt"></div><div class="r-no" id="hNo"></div></div>
+      <div class="row">
+        <button class="btn" id="spinBtn" onclick="hostSpin()">🎰 ルーレットを回す</button>
+        <button class="btn ghost" onclick="openEditor()">📝 設定を変えて新しいゲーム</button>
+        <button class="btn ghost" onclick="endHosting()">開催を終了</button>
+      </div>
+      <div class="panel share">
+        <div class="p-title">🔗 参加用URL <small>コピーして配信やXで共有</small></div>
+        <div class="share-row"><input id="shareUrl" readonly onclick="this.select()"><button class="btn sm" id="copyUrlBtn" onclick="copyJoinUrl()">📋 コピー</button><button class="btn ghost sm hidden" id="shareBtn" onclick="shareJoinUrl()">共有</button></div>
+      </div>
+      <div class="panel"><div class="p-title">参加者 <small id="pCount">0人</small></div><div class="players" id="players"><div class="empty">参加者を待っています…</div></div></div>
+      <div class="panel"><div class="p-title">出た項目一覧 <small id="hCount">0 / 0</small></div><div class="drawn" id="hDrawn"></div></div>
+    </div>
+    <div class="panel chat"><div class="p-title">💬 コメント <small>✕で削除できます</small></div><div class="chat-log" id="hChat"></div>
+      <form class="chat-form" onsubmit="event.preventDefault();sendChat('h')"><input id="hChatIn" maxlength="80" placeholder="開催者としてコメント"><button class="btn sm">送信</button></form></div>
+  </div>
+
+  <!-- 参加側 -->
+  <div class="grid-2 hidden" id="playerView">
+    <div class="stack">
+      <div class="roulette" id="pRoulette"><div class="lbl">ROULETTE</div><div class="r-song" id="pSong">開催者がルーレットを回すのを待っています</div><div class="r-art" id="pArt"></div><div class="r-no" id="pNo"></div></div>
+      <div class="panel">
+        <div class="p-title"><span id="myName"></span> <small>出た項目をタップ</small></div>
+        <div class="card-grid" id="card"></div>
+        <div class="my-status"><span>BINGO <b id="myLines">0</b></span><span>リーチ <b id="myReach">0</b></span></div>
+      </div>
+      <div class="panel"><div class="p-title">出た項目一覧 <small id="pCountDrawn">0個</small></div><div class="drawn" id="pDrawn"></div></div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <div class="p-title">🏆 BINGO ランキング <small>TOP 10</small></div>
+        <div class="rank-list" id="pRank"><div class="empty">まだビンゴの人はいません</div></div>
+        <div class="sub-h">NOW REACH ― 今リーチの人</div>
+        <div class="reach-list" id="pReach"></div>
+      </div>
+      <div class="panel chat"><div class="p-title">💬 コメント</div><div class="chat-log" id="pChat"></div>
+        <form class="chat-form" onsubmit="event.preventDefault();sendChat('p')"><input id="pChatIn" maxlength="80" placeholder="コメントする"><button class="btn sm">送信</button></form></div>
+    </div>
+  </div>
+</div>
+<footer>※このサイトでは、アクセス数を知るためにGoogleアナリティクスを使っています。</footer>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  // ── セトリから曲を集計（候補づくり用） ──
+  const unesc = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const songMap = new Map();
+  SETLISTS.forEach((m, mi) => m.sessions.forEach((s, si) => s.songs.forEach(x => {
+    const t = Array.isArray(x) ? x[0] : (x && x.name), a = Array.isArray(x) ? x[1] : (x && x.artist);
+    if (!t) return;
+    const k = t + '\u0000' + (a || '');
+    if (!songMap.has(k)) songMap.set(k, { t: unesc(t), a: unesc(a), n: 0, recent: mi * 100 + si });
+    songMap.get(k).n++;
+  })));
+  const ALL_SONGS = [...songMap.values()];
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ── マス数ごとのルール ──
+  const cellsOf = size => size * size;
+  const hasFree = size => size % 2 === 1 && size > 1;        // 奇数のマス数は真ん中がFREE
+  const freeIdx = size => hasFree(size) ? Math.floor(cellsOf(size) / 2) : -1;
+  const needItems = size => cellsOf(size) - (hasFree(size) ? 1 : 0);
+  function linesOf(size) {
+    const L = [], r = [...Array(size).keys()];
+    for (let i = 0; i < size; i++) { L.push(r.map(j => i * size + j)); L.push(r.map(j => j * size + i)); }
+    L.push(r.map(i => i * size + i), r.map(i => i * size + (size - 1 - i)));
+    return L;
+  }
+
+  const SPIN_MS = 3200, DRAFT_KEY = 'lb-draft';
+  const $ = id => document.getElementById(id);
+  const readLocal = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const writeLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let role = null, BK = null;
+  const VIEWS = ['loading', 'notReady', 'choose', 'hostAuth', 'join', 'hostSetup', 'hostView', 'playerView'];
+  const showView = id => VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
+
+  function toast(msg, gold) {
+    const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (gold ? ' gold' : '');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 2400);
+  }
+  function renderDrawn(el, g) {
+    if (!g || !g.drawn.length) { el.innerHTML = '<div class="empty">まだありません</div>'; return; }
+    el.innerHTML = '';
+    [...g.drawn].reverse().forEach((ii, k) => {
+      const it = g.items[ii]; if (!it) return;
+      const d = document.createElement('div'); if (k === 0) d.className = 'new';
+      d.innerHTML = '<span class="n"></span><span class="t"></span><span class="a"></span>';
+      d.querySelector('.n').textContent = g.drawn.length - k;
+      d.querySelector('.t').textContent = it.t;
+      d.querySelector('.a').textContent = it.a || '';
+      el.appendChild(d);
+    });
+  }
+  const playersOf = g => Object.values(BK.S.players || {}).filter(p => p && g && p.gameId === g.id);
+  const rankSort = (a, b) => (b.lines > 0) - (a.lines > 0) || (a.bingoAt || 0) - (b.bingoAt || 0) || b.reach - a.reach || b.marked - a.marked;
+
+  // ルーレット演出（全員の端末で同じタイミングで止まるよう、サーバーの時刻を基準にする）
+  function playRoulette(prefix, g, drawnCount) {
+    const spin = g.spin, items = g.items;
+    const box = $(prefix + 'Roulette'), song = $(prefix + 'Song'), art = $(prefix + 'Art'), no = $(prefix + 'No');
+    const end = spin.at + SPIN_MS;
+    const finish = () => {
+      box.classList.remove('spinning'); box.classList.add('hit');
+      song.textContent = items[spin.target].t; art.textContent = items[spin.target].a || '';
+      no.textContent = `${drawnCount}個目`;
+    };
+    if (BK.now() >= end) return finish();
+    box.classList.remove('hit'); box.classList.add('spinning'); no.textContent = '';
+    const tick = () => {
+      const left = end - BK.now();
+      if (left <= 0) return finish();
+      const r = items[Math.floor(Math.random() * items.length)];
+      song.textContent = r.t; art.textContent = r.a || '';
+      const p = 1 - left / SPIN_MS;
+      setTimeout(tick, 45 + p * p * 320);
+    };
+    tick();
+  }
+
+  // ══════════ コメント ══════════
+  const NG_WORDS = ['死ね', '殺す', 'きもい'];
+  const mask = s => NG_WORDS.reduce((t, w) => t.split(w).join('＊'.repeat(w.length)), s);
+  let lastSent = 0;
+  async function postChat(m) {
+    try { await BK.postChat(m); } catch (e) { if (!m.sys) toast('送信できませんでした。少し待ってもう一度どうぞ'); }
+  }
+  function sendChat(prefix) {
+    const input = $(prefix + 'ChatIn'), text = input.value.trim().slice(0, 80);
+    if (!text) return;
+    if (Date.now() - lastSent < 500) return toast('少し待ってから送ってね');
+    lastSent = Date.now();
+    postChat(prefix === 'h' ? { name: '開催者', text: mask(text), host: true } : { name: me.name, text: mask(text) });
+    input.value = '';
+  }
+  function deleteChat(id) { BK.deleteChat(id).catch(() => toast('削除できませんでした')); }
+  function renderChat() {
+    const el = role === 'host' ? $('hChat') : role === 'player' ? $('pChat') : null; if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    const log = BK.S.chat || [];
+    el.innerHTML = '';
+    if (!log.length) el.innerHTML = '<div class="empty">まだコメントはありません</div>';
+    log.forEach(m => {
+      const d = document.createElement('div');
+      if (m.sys) {
+        d.className = 'msg sys ' + m.sys;
+        d.innerHTML = '<span class="txt"></span>';
+      } else {
+        d.className = 'msg' + (m.host ? ' host' : '');
+        d.innerHTML = '<span class="who"></span><span class="txt"></span>';
+        d.querySelector('.who').textContent = m.name || '';
+      }
+      d.querySelector('.txt').textContent = m.text;
+      if (role === 'host') {
+        const b = document.createElement('button'); b.className = 'del'; b.textContent = '✕'; b.title = 'このコメントを削除';
+        b.onclick = () => deleteChat(m.id); d.appendChild(b);
+      }
+      el.appendChild(d);
+    });
+    if (atBottom || log.length < 8) el.scrollTop = el.scrollHeight;
+  }
+
+  // ══════════ 開催：合言葉 ══════════
+  function showHostAuth() { showView('hostAuth'); $('passErr').classList.add('hidden'); $('passInput').value = ''; $('passInput').focus(); }
+  function backToChoose() { showView('choose'); }
+  let passTries = 0, passLockUntil = 0;
+  async function checkPass() {
+    if (Date.now() < passLockUntil) return toast('少し待ってからもう一度どうぞ');
+    const v = $('passInput').value.trim(); if (!v) return $('passInput').focus();
+    $('passBtn').disabled = true;
+    const r = await BK.claimHost(v);
+    $('passBtn').disabled = false;
+    const err = msg => { $('passErr').textContent = msg; $('passErr').classList.remove('hidden'); };
+    if (r === 'wrongpass') {
+      err('合言葉がちがいます'); $('passInput').select();
+      if (++passTries >= 5) { passLockUntil = Date.now() + 30000; passTries = 0; toast('5回まちがえたので30秒お待ちください'); }
+      return;
+    }
+    if (r === 'busy') return err('いま別の人が開催中です。開催できるのは一度に1つまでです。');
+    if (r !== 'ok') return err('うまくつながりませんでした。少し待ってもう一度どうぞ');
+    sessionStorage.setItem('lb-host-ok', '1');
+    enterHost();
+  }
+  // ── 参加用URL（開くとニックネーム入力から始まる） ──
+  function joinUrl() {
+    const q = new URLSearchParams(location.search).has('local') ? '?join&local=1' : '?join';
+    return location.origin + location.pathname + q;
+  }
+  function copyJoinUrl() {
+    const text = joinUrl();
+    const done = () => { $('copyUrlBtn').textContent = '✓ コピーしました'; setTimeout(() => $('copyUrlBtn').textContent = '📋 コピー', 2000); };
+    const fallback = () => { const i = $('shareUrl'); i.select(); try { document.execCommand('copy'); done(); } catch (e) { prompt('このURLをコピーしてください', text); } };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function shareJoinUrl() {
+    navigator.share({ title: '歌枠ビンゴ', text: '歌枠ビンゴ開催中！ここから参加してね🎰', url: joinUrl() }).catch(() => {});
+  }
+  function enterHost() {
+    $('shareUrl').value = joinUrl();
+    if (navigator.share) $('shareBtn').classList.remove('hidden');
+    role = 'host';
+    $('roleTag').textContent = '開催側'; $('roleTag').classList.remove('hidden');
+    if (!BK.S.game) openEditor(); else { showView('hostView'); hostRender(); renderChat(); }
+  }
+  async function endHosting() {
+    if (!confirm('開催を終了しますか？\n（サイトの「● 開催中」の表示が消えて、ほかの人が開催できるようになります）')) return;
+    await BK.releaseHost().catch(() => {});
+    sessionStorage.removeItem('lb-host-ok');
+    location.reload();
+  }
+
+  // ══════════ 開催側：設定 ══════════
+  let draft = [], draftSize = 5;
+  $('sizes').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    draftSize = +b.dataset.s; writeLocal(DRAFT_KEY + '-size', draftSize); renderSizes(); updateCount();
+  });
+  function renderSizes() {
+    document.querySelectorAll('#sizes button').forEach(b => b.classList.toggle('on', +b.dataset.s === draftSize));
+    $('sizeNote').textContent = `${hasFree(draftSize) ? '真ん中はFREE・' : 'FREEなし・'}項目は${needItems(draftSize)}個以上`;
+  }
+  function openEditor() {
+    const g = BK.S.game;
+    draft = readLocal(DRAFT_KEY) || (g ? g.items.map(x => ({ t: x.t, a: x.a || '' })) : []);
+    draftSize = readLocal(DRAFT_KEY + '-size') || (g ? g.size : 5);
+    if (!draft.length) genCandidates(true);
+    showView('hostSetup');
+    $('edCancel').classList.toggle('hidden', !g);
+    renderSizes(); renderEditor();
+  }
+  function closeEditor() { showView('hostView'); hostRender(); renderChat(); }
+  function saveDraft() { writeLocal(DRAFT_KEY, draft); }
+  function genCandidates(silent) {
+    if (!silent && draft.some(x => x.t.trim()) && !confirm('今の項目を、新しいランダム候補に入れかえますか？')) return;
+    const n = Math.max(+$('genCount').value, needItems(draftSize)), from = $('genFrom').value;
+    let base = ALL_SONGS;
+    if (from === 'top') base = [...ALL_SONGS].sort((x, y) => y.n - x.n).slice(0, Math.max(100, n));
+    if (from === 'recent') base = [...ALL_SONGS].sort((x, y) => x.recent - y.recent).slice(0, Math.max(80, n));
+    draft = shuffle(base).slice(0, n).map(s => ({ t: s.t, a: s.a || '' }));
+    saveDraft(); renderEditor();
+  }
+  function addItem() { draft.push({ t: '', a: '' }); saveDraft(); renderEditor(); const ins = $('edList').querySelectorAll('input.ttl'); ins[ins.length - 1].focus(); }
+  function clearItems() { if (!confirm('項目をすべて消しますか？')) return; draft = []; saveDraft(); renderEditor(); }
+  function renderEditor() {
+    const list = $('edList'); list.innerHTML = '';
+    draft.forEach((it, i) => {
+      const r = document.createElement('div'); r.className = 'ed-row';
+      r.innerHTML = '<span class="no"></span><input class="ttl" maxlength="60" placeholder="項目（曲名など）"><input class="art" maxlength="40" placeholder="アーティスト（任意）"><button class="del" title="削除">✕</button>';
+      r.querySelector('.no').textContent = i + 1;
+      const [ti, ai] = r.querySelectorAll('input');
+      ti.value = it.t; ai.value = it.a;
+      ti.oninput = () => { it.t = ti.value; saveDraft(); updateCount(); };
+      ai.oninput = () => { it.a = ai.value; saveDraft(); };
+      r.querySelector('.del').onclick = () => { draft.splice(i, 1); saveDraft(); renderEditor(); };
+      list.appendChild(r);
+    });
+    updateCount();
+  }
+  function validItems() {
+    const seen = new Set();
+    return draft.map(x => ({ t: x.t.trim(), a: x.a.trim() })).filter(x => x.t && !seen.has(x.t + '\u0000' + x.a) && seen.add(x.t + '\u0000' + x.a));
+  }
+  function updateCount() {
+    const n = validItems().length, need = needItems(draftSize), ok = n >= need;
+    $('edCount').className = 'ed-count' + (ok ? '' : ' ng');
+    $('edCount').innerHTML = `<b>${n}</b> 項目` + (ok ? '' : `（あと${need - n}個必要）`);
+    $('edStart').disabled = !ok;
+  }
+  async function startWithItems() {
+    const items = validItems(); if (items.length < needItems(draftSize)) return;
+    const g = BK.S.game;
+    if (g && g.drawn.length && !confirm('今のゲームを終わりにして、新しいゲームを始めますか？\n（参加者のカードとコメントはリセットされます）')) return;
+    $('edStart').disabled = true;
+    try {
+      await BK.newGame({ id: Date.now().toString(36), size: draftSize, items, drawn: [], spin: null });
+    } catch (e) { $('edStart').disabled = false; return toast('開始できませんでした。もう一度どうぞ'); }
+    $('hSong').textContent = '― 準備OK ―'; $('hArt').textContent = ''; $('hNo').textContent = '';
+    $('hRoulette').classList.remove('hit');
+    closeEditor();
+    postChat({ sys: 'info', text: `新しいゲーム開始！（${draftSize}×${draftSize}・${items.length}項目）` });
+    toast(`${draftSize}×${draftSize}・${items.length}項目でゲームを始めました`);
+    window.fbTrack && fbTrack('bingo_start', { size: draftSize });
+  }
+
+  // ══════════ 開催側：ゲーム中 ══════════
+  const expanded = new Set();
+  let spinning = false;
+  async function hostSpin() {
+    const g = BK.S.game; if (!g || spinning) return;
+    const rest = g.items.map((_, i) => i).filter(i => !g.drawn.includes(i));
+    if (!rest.length) return toast('全部の項目が出ました！');
+    const target = rest[Math.floor(Math.random() * rest.length)];
+    spinning = true; $('spinBtn').disabled = true;
+    try { await BK.patchGame({ spin: { target, at: BK.now() } }); }
+    catch (e) { spinning = false; $('spinBtn').disabled = false; return toast('回せませんでした。もう一度どうぞ'); }
+    setTimeout(async () => {
+      const g2 = BK.S.game;
+      if (g2 && g2.id === g.id && !g2.drawn.includes(target)) {
+        await BK.patchGame({ drawn: [...g2.drawn, target] }).catch(() => toast('結果を保存できませんでした'));
+        postChat({ sys: 'info', text: `🎰 ${g2.drawn.length + 1}個目：${g.items[target].t}`.slice(0, 80) });
+      }
+      spinning = false; $('spinBtn').disabled = false; hostRender();
+    }, SPIN_MS);
+  }
+  let hostSeenSpin = 0;
+  function hostRender() {
+    const g = BK.S.game; if (!g) return;
+    if (g.spin && g.spin.at !== hostSeenSpin) {
+      hostSeenSpin = g.spin.at;
+      playRoulette('h', g, g.drawn.includes(g.spin.target) ? g.drawn.length : g.drawn.length + 1);
+    }
+    renderDrawn($('hDrawn'), g);
+    $('hCount').textContent = `${g.drawn.length} / ${g.items.length}`;
+    const ps = playersOf(g).sort(rankSort);
+    $('pCount').textContent = ps.length + '人';
+    const box = $('players');
+    if (!ps.length) { box.innerHTML = '<div class="empty">参加者を待っています…</div>'; return; }
+    box.innerHTML = '';
+    let order = 0;
+    ps.forEach(p => {
+      const isBingo = p.lines > 0;
+      const d = document.createElement('div');
+      d.className = 'pl' + (isBingo ? ' is-bingo' : p.reach > 0 ? ' reach' : '') + (isBingo && expanded.has(p.pid) ? ' open' : '');
+      d.innerHTML = '<div class="pl-head"><span class="ord"></span><span class="nm"></span><span class="st"></span><span class="badge"></span><span class="chev"></span></div><div class="pl-detail"></div>';
+      d.querySelector('.ord').textContent = isBingo ? (++order) + '位' : '';
+      d.querySelector('.nm').textContent = p.name;
+      d.querySelector('.st').textContent = `${p.marked}/${needItems(g.size)}`;
+      d.querySelector('.badge').textContent = isBingo ? `BINGO ×${p.lines}` : p.reach > 0 ? `リーチ ${p.reach}` : '';
+      if (isBingo) {
+        d.querySelector('.chev').textContent = '▾';
+        d.querySelector('.pl-head').onclick = () => { expanded.has(p.pid) ? expanded.delete(p.pid) : expanded.add(p.pid); d.classList.toggle('open'); };
+        renderBingoDetail(d.querySelector('.pl-detail'), p, g);
+      }
+      box.appendChild(d);
+    });
+  }
+  function renderBingoDetail(el, p, g) {
+    const marks = new Set(p.marks || []);
+    const lineCells = new Set((p.bingoLines || []).flat());
+    const bad = [...marks].filter(ci => !g.drawn.includes(p.card[ci]));
+    const v = document.createElement('div');
+    v.className = 'verify ' + (bad.length ? 'ng' : 'ok');
+    v.textContent = bad.length ? `⚠ 出ていない項目が ${bad.length}個 マークされています` : '✓ 出た項目だけでそろっています';
+    el.appendChild(v);
+    const lines = document.createElement('div'); lines.className = 'lines';
+    (p.bingoLines || []).forEach((ln, k) => {
+      const b = document.createElement('div'); b.className = 'line-box';
+      b.innerHTML = `<div class="lt">LINE ${k + 1}・${lineName(ln, g.size)}</div><ol></ol>`;
+      ln.forEach(ci => {
+        const li = document.createElement('li');
+        if (p.card[ci] < 0) { li.className = 'free'; li.textContent = 'FREE'; }
+        else { const it = g.items[p.card[ci]] || { t: '?' }; li.innerHTML = '<span class="t"></span><span class="a"></span>'; li.querySelector('.t').textContent = it.t; li.querySelector('.a').textContent = it.a || ''; }
+        b.querySelector('ol').appendChild(li);
+      });
+      lines.appendChild(b);
+    });
+    el.appendChild(lines);
+    const mini = document.createElement('div'); mini.className = 'mini';
+    mini.style.gridTemplateColumns = `repeat(${g.size}, 1fr)`;
+    (p.card || []).forEach((ii, ci) => {
+      const c = document.createElement('div');
+      if (ii < 0) { c.className = 'fr'; c.textContent = 'FREE'; }
+      else { c.textContent = (g.items[ii] || { t: '?' }).t; if (marks.has(ci)) c.classList.add('on'); }
+      if (lineCells.has(ci)) c.classList.add('ln');
+      mini.appendChild(c);
+    });
+    el.appendChild(mini);
+  }
+  function lineName(ln, size) {
+    const [a, b] = ln;
+    if (b - a === 1) return `横 ${a / size + 1}列目`;
+    if (b - a === size) return `縦 ${a + 1}列目`;
+    return a === 0 ? '斜め ＼' : '斜め ／';
+  }
+
+  // ══════════ 参加側 ══════════
+  let me = null, myCard = [], myMarks = new Set(), seenSpinAt = 0, myGameId = null, curGame = null;
+  let myLines = 0, myReach = 0, bingoAt = 0, myBingoLines = [], announcedReach = 0, announcedLines = 0;
+  function showJoin() { showView('join'); $('nameInput').value = localStorage.getItem('lb-name') || ''; $('nameInput').focus(); }
+  function joinGame() {
+    const name = mask($('nameInput').value.trim()).slice(0, 16); if (!name) return $('nameInput').focus();
+    try { localStorage.setItem('lb-name', name); sessionStorage.setItem('lb-joined', '1'); } catch (e) {}
+    me = { pid: BK.uid, name };
+    startPlayer();
+    postChat({ sys: 'info', text: `${name}さんが参加しました` });
+    window.fbTrack && fbTrack('bingo_join');
+  }
+  function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
+  function makeCard(g) {
+    const rnd = seeded(g.id + ':' + me.pid);
+    const idx = g.items.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const card = idx.slice(0, needItems(g.size));
+    if (hasFree(g.size)) card.splice(freeIdx(g.size), 0, -1);
+    return card;
+  }
+  function startPlayer() {
+    role = 'player';
+    showView('playerView');
+    $('roleTag').textContent = '参加中'; $('roleTag').classList.remove('hidden');
+    $('myName').textContent = me.name + ' のカード';
+    playerSync(); renderChat();
+  }
+  function playerSync() {
+    const g = BK.S.game; curGame = g;
+    if (!g) {
+      myGameId = null; $('card').innerHTML = '';
+      $('pSong').textContent = '開催者がゲームを始めるのを待っています'; $('pArt').textContent = ''; $('pNo').textContent = '';
+      renderDrawn($('pDrawn'), null); $('pCountDrawn').textContent = '0個'; renderBoard();
+      return;
+    }
+    if (g.id !== myGameId) {
+      myGameId = g.id; myCard = makeCard(g); seenSpinAt = 0; bingoAt = 0; announcedReach = 0; announcedLines = 0;
+      try { myMarks = new Set(JSON.parse(sessionStorage.getItem('lb-marks-' + g.id)) || []); } catch (e) { myMarks = new Set(); }
+      renderCard(); sendStatus();
+      BK.joinHistory(g.id).catch(() => {});
+      $('pSong').textContent = '開催者がルーレットを回すのを待っています'; $('pArt').textContent = ''; $('pNo').textContent = '';
+      $('pRoulette').classList.remove('hit');
+    }
+    if (g.spin && g.spin.at !== seenSpinAt) {
+      seenSpinAt = g.spin.at;
+      playRoulette('p', g, g.drawn.includes(g.spin.target) ? g.drawn.length : g.drawn.length + 1);
+    }
+    renderDrawn($('pDrawn'), g);
+    $('pCountDrawn').textContent = g.drawn.length + '個';
+    renderBoard();
+  }
+  // ビンゴTOP10と、今リーチの人
+  function renderBoard() {
+    const g = curGame;
+    const ps = g ? playersOf(g).sort(rankSort) : [];
+    const winners = ps.filter(p => p.lines > 0).slice(0, 10);
+    const rk = $('pRank');
+    if (!winners.length) rk.innerHTML = '<div class="empty">まだビンゴの人はいません</div>';
+    else {
+      rk.innerHTML = '';
+      winners.forEach((p, i) => {
+        const d = document.createElement('div'); if (me && p.pid === me.pid) d.className = 'me';
+        d.innerHTML = '<span class="o"></span><span class="nm"></span><span class="ln"></span>';
+        d.querySelector('.o').textContent = ['🥇', '🥈', '🥉'][i] || (i + 1) + '位';
+        d.querySelector('.nm').textContent = p.name;
+        d.querySelector('.ln').textContent = p.lines > 1 ? `×${p.lines}` : '';
+        rk.appendChild(d);
+      });
+    }
+    const reach = ps.filter(p => p.lines === 0 && p.reach > 0);
+    const re = $('pReach');
+    re.innerHTML = reach.length ? '' : '<span class="none">いません</span>';
+    reach.forEach(p => { const s = document.createElement('span'); s.textContent = p.name + (p.reach > 1 ? ` ×${p.reach}` : ''); re.appendChild(s); });
+  }
+  function renderCard() {
+    const box = $('card'); box.innerHTML = '';
+    box.className = 'card-grid s' + curGame.size;
+    box.style.gridTemplateColumns = `repeat(${curGame.size}, 1fr)`;
+    myCard.forEach((ii, i) => {
+      const c = document.createElement('div');
+      if (ii < 0) { c.className = 'cell free on'; c.innerHTML = '<div class="s">FREE</div>'; }
+      else {
+        c.className = 'cell' + (myMarks.has(i) ? ' on' : '');
+        c.innerHTML = '<div class="s"></div><div class="a"></div>';
+        c.querySelector('.s').textContent = curGame.items[ii].t; c.querySelector('.a').textContent = curGame.items[ii].a || '';
+        c.onclick = () => tapCell(i, c);
+      }
+      box.appendChild(c);
+    });
+    checkLines(true);
+  }
+  function tapCell(i, c) {
+    const g = BK.S.game; if (!g || g.id !== myGameId) return;
+    if (!myMarks.has(i) && !g.drawn.includes(myCard[i])) {
+      c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope');
+      return toast('まだ出ていない項目です');
+    }
+    myMarks.has(i) ? myMarks.delete(i) : myMarks.add(i);
+    c.classList.toggle('on', myMarks.has(i));
+    try { sessionStorage.setItem('lb-marks-' + g.id, JSON.stringify([...myMarks])); } catch (e) {}
+    checkLines(); sendStatus(); announce();
+  }
+  function checkLines(silent) {
+    const size = curGame.size, fi = freeIdx(size);
+    const on = i => i === fi || myMarks.has(i);
+    const cells = [...$('card').children];
+    cells.forEach(c => c.classList.remove('line'));
+    myLines = 0; myReach = 0; myBingoLines = [];
+    linesOf(size).forEach(l => {
+      const k = l.filter(on).length;
+      if (k === size) { myLines++; myBingoLines.push(l); l.forEach(i => cells[i] && cells[i].classList.add('line')); }
+      else if (k === size - 1) myReach++;
+    });
+    $('myLines').textContent = myLines; $('myReach').textContent = myReach;
+    if (myLines > 0 && !bingoAt) bingoAt = BK.now();
+    if (myLines === 0) bingoAt = 0;
+    if (silent) { announcedReach = Math.max(announcedReach, myReach); announcedLines = Math.max(announcedLines, myLines); }
+  }
+  // リーチ・ビンゴをコメント欄に自動で流す（リーチは最初の1回だけ）
+  function announce() {
+    if (myLines > announcedLines) {
+      const rank = playersOf(curGame).filter(p => p.lines > 0 && p.pid !== me.pid && p.bingoAt && p.bingoAt <= bingoAt).length + 1;
+      const text = announcedLines === 0 ? `🎉 ${me.name}さんがBINGO！（${rank}位）` : `🎉 ${me.name}さんが${myLines}ラインめのBINGO！`;
+      postChat({ sys: 'bingo', text });
+      toast('🎉 BINGO！', true);
+      if (announcedLines === 0) window.fbTrack && fbTrack('bingo_bingo', { rank });
+      announcedLines = myLines;
+    } else if (myLines === 0 && myReach > 0 && announcedReach === 0) {
+      postChat({ sys: 'reach', text: `⚡ ${me.name}さんがリーチ！` });
+      announcedReach = myReach;
+    }
+  }
+  function sendStatus() {
+    if (!me || !myGameId) return;
+    BK.setPlayer({ pid: me.pid, name: me.name, gameId: myGameId, lines: myLines, reach: myReach, marked: myMarks.size,
+      bingoAt, card: myCard, marks: [...myMarks], bingoLines: myBingoLines, updated: BK.now() }).catch(() => {});
+  }
+
+  // ══════════ 起動 ══════════
+  window.addEventListener('bk-ready', () => {
+    BK = window.BK;
+    if (BK.mode === 'none') return showView('notReady');
+    BK.onChange(kind => {
+      if (kind === 'chat') renderChat();
+      if (role === 'host') {
+        if ((kind === 'game' || kind === 'players') && !$('hostView').classList.contains('hidden')) hostRender();
+        if (kind === 'host') {
+          const h = BK.S.host;
+          if (!h) BK.resumeHost().catch(() => {});      // 通信が一瞬切れたときは開催者に戻る
+          else if (h.uid !== BK.uid) { alert('別の人が開催を始めたため、開催を終了しました。'); sessionStorage.removeItem('lb-host-ok'); location.reload(); }
+        }
+      }
+      if (role === 'player') {
+        if (kind === 'game') playerSync();
+        else if (kind === 'players') renderBoard();
+      }
+    });
+    const name = localStorage.getItem('lb-name');
+    if (sessionStorage.getItem('lb-joined') === '1' && name) { me = { pid: BK.uid, name }; startPlayer(); }
+    else if (sessionStorage.getItem('lb-host-ok') === '1') BK.resumeHost().then(r => r === 'ok' ? enterHost() : showHostAuth());
+    else if (new URLSearchParams(location.search).has('join')) showJoin();   // 参加用URLから来た人
+    else showView('choose');
+  });
+</script>
+
+<!-- 通信部分（Firebase。?local=1 を付けると、同じブラウザのタブ同士だけで動くお試しモード） -->
+<script type="module">
+  import { configured, database, authModule, track } from './firebase-init.js';
+  window.fbTrack = track;
+
+  function localBackend() {
+    const K = { game: 'lbx-game', players: 'lbx-players', chat: 'lbx-chat', host: 'lbx-host' };
+    const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    const wr = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v));
+    let uid = sessionStorage.getItem('lbx-uid');
+    if (!uid) { uid = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('lbx-uid', uid); }
+    const S = {}, subs = [];
+    const load = kind => { const v = rd(K[kind]); S[kind] = kind === 'players' ? (v || {}) : kind === 'chat' ? (v || []) : v; };
+    Object.keys(K).forEach(load);
+    const emit = kind => { load(kind); subs.forEach(f => f(kind)); };
+    addEventListener('storage', e => { const kind = Object.keys(K).find(k => K[k] === e.key); if (kind) emit(kind); });
+    const set = (kind, v) => { wr(K[kind], v); emit(kind); };
+    let beat = null;
+    const BK = {
+      mode: 'local', uid, S, now: () => Date.now(), onChange: f => subs.push(f),
+      async claimHost(pass) { return pass === 'test' ? BK.resumeHost() : 'wrongpass'; },
+      async resumeHost() {
+        const h = rd(K.host);
+        if (h && h.uid !== uid && Date.now() - h.at < 60000) return 'busy';
+        const b = () => set('host', { uid, at: Date.now() }); b();
+        clearInterval(beat); beat = setInterval(b, 20000);
+        return 'ok';
+      },
+      async releaseHost() { clearInterval(beat); set('host', null); },
+      async newGame(g) { set('players', {}); set('chat', []); set('game', g); },
+      async patchGame(p) { set('game', { ...rd(K.game), ...p }); },
+      async setPlayer(p) { const all = rd(K.players) || {}; all[uid] = p; set('players', all); },
+      async postChat(m) { const log = rd(K.chat) || []; log.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), uid, at: Date.now(), ...m }); set('chat', log.slice(-100)); },
+      async deleteChat(id) { set('chat', (rd(K.chat) || []).filter(m => m.id !== id)); },
+      async joinHistory() {},
+    };
+    return BK;
+  }
+
+  async function firebaseBackend() {
+    const { D, db } = await database();
+    const { A, auth } = await authModule();
+    await auth.authStateReady();
+    if (!auth.currentUser) await A.signInAnonymously(auth);
+    const uid = auth.currentUser.uid;
+    let off = 0;
+    D.onValue(D.ref(db, '.info/serverTimeOffset'), s => { off = s.val() || 0; });
+    const S = { game: null, players: {}, chat: [], host: null }, subs = [];
+    const emit = k => subs.forEach(f => f(k));
+    const first = {};
+    const ready = ['game', 'players', 'chat', 'host'].map(k => new Promise(r => { first[k] = r; }));
+    D.onValue(D.ref(db, 'game'), s => {
+      const g = s.val();
+      if (g) { g.items = g.items || []; g.drawn = g.drawn || []; g.spin = g.spin || null; }
+      S.game = g; first.game(); emit('game');
+    });
+    D.onValue(D.ref(db, 'players'), s => {
+      const v = s.val() || {};
+      Object.values(v).forEach(p => { p.marks = p.marks || []; p.card = p.card || []; p.bingoLines = p.bingoLines || []; });
+      S.players = v; first.players(); emit('players');
+    });
+    D.onValue(D.query(D.ref(db, 'chat'), D.limitToLast(100)), s => {
+      const a = []; s.forEach(c => { a.push({ id: c.key, ...c.val() }); });
+      S.chat = a; first.chat(); emit('chat');
+    });
+    D.onValue(D.ref(db, 'host'), s => { S.host = s.val(); first.host(); emit('host'); });
+    await Promise.all(ready);
+
+    const TS = D.serverTimestamp();
+    const hostRef = D.ref(db, 'host');
+    const denied = e => /permission/i.test(String(e && (e.code || e.message)));
+    let beat = null;
+    async function takeHost() {
+      try { await D.set(hostRef, { uid, at: TS }); }
+      catch (e) { return denied(e) ? 'busy' : 'error'; }
+      await D.onDisconnect(hostRef).remove();
+      clearInterval(beat);
+      beat = setInterval(() => {   // 20秒ごとに「開催中」のしるしを更新
+        D.set(hostRef, { uid, at: TS }).then(() => D.onDisconnect(hostRef).remove()).catch(() => {});
+      }, 20000);
+      return 'ok';
+    }
+    const clean = m => { const o = {}; for (const k in m) if (m[k] !== undefined && m[k] !== null) o[k] = m[k]; return o; };
+    return {
+      mode: 'firebase', uid, S, now: () => Date.now() + off, onChange: f => subs.push(f),
+      async claimHost(pass) {
+        try { await D.set(D.ref(db, 'hostAuth/' + uid), pass); }
+        catch (e) { return denied(e) ? 'wrongpass' : 'error'; }
+        return takeHost();
+      },
+      resumeHost: takeHost,
+      async releaseHost() { clearInterval(beat); await D.onDisconnect(hostRef).cancel(); await D.remove(hostRef); },
+      async newGame(g) {
+        await D.update(D.ref(db), {
+          game: g, players: null, chat: null,
+          ['history/' + g.id + '/meta']: { size: g.size, items: g.items.length, startedAt: TS },
+        });
+      },
+      async patchGame(p) { await D.update(D.ref(db, 'game'), p); },
+      async setPlayer(p) { await D.set(D.ref(db, 'players/' + uid), p); },
+      async postChat(m) {
+        const id = D.push(D.ref(db, 'chat')).key;
+        await D.update(D.ref(db), { ['chat/' + id]: { ...clean(m), uid, at: TS }, ['chatLast/' + uid]: TS });
+      },
+      async deleteChat(id) { await D.remove(D.ref(db, 'chat/' + id)); },
+      async joinHistory(gid) { await D.set(D.ref(db, 'history/' + gid + '/players/' + uid), true); },
+    };
+  }
+
+  (async () => {
+    let BK;
+    try {
+      if (new URLSearchParams(location.search).has('local')) BK = localBackend();
+      else if (configured) BK = await firebaseBackend();
+      else BK = { mode: 'none' };
+    } catch (e) {
+      console.error(e);
+      BK = { mode: 'none' };
+    }
+    window.BK = BK;
+    window.dispatchEvent(new Event('bk-ready'));
+  })();
+</script>
+</body>
+</html>

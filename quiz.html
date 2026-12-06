@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アーティスト当てクイズ | liv's Setlist Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=DM+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg1: rgba(160,255,230,0.045); --bg2: rgba(160,255,230,0.08);
+    --border: rgba(160,255,230,0.09); --border2: rgba(160,255,230,0.18);
+    --text: #e3f5f2; --text2: #7fa8a3; --text3: #5a807b;
+    --accent: #6ff0d4; --grad: linear-gradient(90deg, #3ee0c0, #7ab8ff); --ng: #ff8a9a;
+  }
+  body { background: radial-gradient(ellipse at top, #0f2e30 0%, #071415 65%) fixed; color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300; line-height: 1.6; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 2.5rem 16px 4rem; }
+  .card { background: var(--bg1); border: 1px solid var(--border2); border-radius: 20px; padding: 1.5rem 1.35rem; }
+  .eye { font: 500 10px 'DM Mono', monospace; letter-spacing: .3em; color: var(--accent); }
+  h1 { font: 800 1.7rem 'Inter', 'Noto Sans JP', sans-serif; letter-spacing: -.02em; color: #fff; margin: 4px 0 .5rem; }
+  .lead { font-size: 13px; color: var(--text2); }
+  .rules { margin: 1.1rem 0 1.4rem; display: grid; gap: 6px; font-size: 12.5px; }
+  .rules div { display: flex; gap: 8px; }
+  .rules span { color: var(--accent); }
+  .btn { font: 700 14px 'Noto Sans JP', sans-serif; color: #062420; background: var(--grad); border: none; border-radius: 100px; padding: 11px 26px; cursor: pointer; box-shadow: 0 0 18px rgba(62,224,192,.25); }
+  .btn.ghost { color: var(--text); background: var(--bg1); border: 1px solid var(--border2); box-shadow: none; font-weight: 500; }
+  .btn:active { transform: scale(.97); }
+  .hidden { display: none !important; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; font: 500 12px 'DM Mono', monospace; color: var(--text2); margin-bottom: 8px; }
+  .top b { color: #fff; font-size: 14px; }
+  .bar { height: 4px; background: rgba(255,255,255,.06); border-radius: 4px; overflow: hidden; margin-bottom: 1.4rem; }
+  .bar div { height: 100%; background: var(--grad); border-radius: 4px; transition: width .4s; }
+  .q-label { font-size: 12px; color: var(--text2); }
+  .q-song { font: 700 1.5rem 'Noto Sans JP', sans-serif; color: #fff; line-height: 1.35; margin: 4px 0 1.25rem; word-break: break-word; }
+  .choices { display: grid; gap: 8px; }
+  .choice { font: 500 14px 'Noto Sans JP', sans-serif; color: var(--text); background: rgba(255,255,255,.03); border: 1px solid var(--border2); border-radius: 14px;
+    padding: 13px 16px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 12px; transition: background .15s, transform .15s; }
+  .choice .k { font: 700 11px 'Inter', sans-serif; color: var(--text2); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .choice:hover:not(:disabled) { background: var(--bg2); transform: translateX(2px); }
+  .choice:disabled { cursor: default; }
+  .choice.right { background: rgba(62,224,192,.18); border-color: var(--accent); color: #fff; }
+  .choice.right .k { background: var(--accent); color: #062420; border-color: transparent; }
+  .choice.wrong { background: rgba(255,138,154,.12); border-color: var(--ng); }
+  .choice.wrong .k { background: var(--ng); color: #2a0a10; border-color: transparent; }
+  .feedback { min-height: 1.7em; margin-top: 1rem; font-size: 14px; font-weight: 500; }
+  .feedback.ok { color: var(--accent); }
+  .feedback.ng { color: var(--ng); }
+  .next-row { margin-top: .9rem; text-align: right; }
+
+  .result { text-align: center; }
+  .big { font: 800 4rem 'Inter', sans-serif; line-height: 1; margin: .6rem 0 .2rem;
+    background: linear-gradient(180deg, #eafffa, #7ff0d8 55%, #7ab8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big small { font-size: 1.4rem; }
+  .rank { font: 700 16px 'Noto Sans JP', sans-serif; color: #fff; margin-top: .4rem; }
+  .comment { font-size: 12.5px; color: var(--text2); margin-top: 4px; }
+  .review { text-align: left; margin: 1.3rem 0; display: grid; gap: 4px; }
+  .review div { display: flex; gap: 8px; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.03); }
+  .review .m { width: 18px; flex-shrink: 0; }
+  .review .t { flex: 1; min-width: 0; color: #fff; }
+  .review .a { color: var(--text2); font-size: 11px; text-align: right; }
+  .back { display: inline-block; font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; color: var(--text2); text-decoration: none; margin-bottom: .8rem; }
+  .back:hover { color: var(--accent); }
+  footer { text-align: center; font: 400 10.5px 'Noto Sans JP', sans-serif; color: var(--text3); padding: 0 16px 2rem; }
+  .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← liv's Setlist Records</a>
+
+  <!-- スタート -->
+  <section class="card" id="start">
+    <div class="eye">MINI GAME</div>
+    <h1>アーティスト当てクイズ</h1>
+    <p class="lead">livの歌枠で歌われた曲から出題！<br>その曲を歌っているアーティストは誰かな？</p>
+    <div class="rules">
+      <div><span>♪</span>全10問・4択</div>
+      <div><span>♪</span>出題は歌枠のセトリから毎回ランダム</div>
+      <div><span>♪</span>最後に結果をコピーしてシェアできます</div>
+    </div>
+    <button class="btn" onclick="startQuiz()">スタート</button>
+  </section>
+
+  <!-- 出題 -->
+  <section class="card hidden" id="play">
+    <div class="top"><span>Q <b id="no">1</b> / 10</span><span>正解 <b id="ok">0</b></span></div>
+    <div class="bar"><div id="bar" style="width:0%"></div></div>
+    <div class="q-label">この曲を歌っているのは？</div>
+    <div class="q-song" id="song"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="next-row"><button class="btn hidden" id="next" onclick="nextQ()">次の問題 →</button></div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="card result hidden" id="result">
+    <div class="eye">RESULT</div>
+    <div class="big"><span id="score">0</span><small> / 10</small></div>
+    <div class="rank" id="rank"></div>
+    <div class="comment" id="comment"></div>
+    <div class="review" id="review"></div>
+    <div class="actions">
+      <button class="btn" id="copyBtn" onclick="copyResult()">📋 結果をコピー</button>
+      <button class="btn ghost" onclick="startQuiz()">もう一度あそぶ</button>
+    </div>
+  </section>
+</div>
+<footer>※このサイトでは、アクセス数を知るためにGoogleアナリティクスを使っています。</footer>
+
+<script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const unesc = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // 曲（アーティストあり）を集計。よく歌う曲ほど出やすいよう、歌った回数の多い順に上位300曲から出題
+  const map = new Map();
+  SETLISTS.forEach(m => m.sessions.forEach(s => s.songs.forEach(x => {
+    const t = Array.isArray(x) ? x[0] : (x && x.name), a = Array.isArray(x) ? x[1] : (x && x.artist);
+    if (!t || !a) return;
+    const k = t + '\u0000' + a;
+    if (!map.has(k)) map.set(k, { t: unesc(t), a: unesc(a), n: 0 });
+    map.get(k).n++;
+  })));
+  const POOL = [...map.values()].sort((x, y) => y.n - x.n).slice(0, 300);
+  const ARTISTS = [...new Set([...map.values()].map(s => s.a))];
+
+  let qs = [], idx = 0, ok = 0, log = [];
+  const $ = id => document.getElementById(id);
+  const show = id => ['start', 'play', 'result'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+
+  function startQuiz() {
+    // 同じ曲・同じアーティストの問題が続かないように選ぶ
+    const used = new Set(); qs = [];
+    for (const s of shuffle(POOL)) { if (used.has(s.a)) continue; used.add(s.a); qs.push(s); if (qs.length === 10) break; }
+    idx = 0; ok = 0; log = [];
+    show('play'); render();
+  }
+
+  function render() {
+    const s = qs[idx];
+    $('no').textContent = idx + 1; $('ok').textContent = ok;
+    $('bar').style.width = (idx / 10 * 100) + '%';
+    $('song').textContent = s.t;
+    $('fb').textContent = ''; $('fb').className = 'feedback';
+    $('next').classList.add('hidden');
+    const opts = shuffle([s.a, ...shuffle(ARTISTS.filter(a => a !== s.a)).slice(0, 3)]);
+    const box = $('choices'); box.innerHTML = '';
+    opts.forEach((a, i) => {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.innerHTML = '<span class="k"></span><span class="v"></span>';
+      b.querySelector('.k').textContent = 'ABCD'[i];
+      b.querySelector('.v').textContent = a;
+      b.onclick = () => answer(b, a);
+      box.appendChild(b);
+    });
+  }
+
+  function answer(btn, a) {
+    const s = qs[idx], right = a === s.a;
+    $('choices').querySelectorAll('button').forEach(x => { x.disabled = true; if (x.querySelector('.v').textContent === s.a) x.classList.add('right'); });
+    if (right) { ok++; $('fb').textContent = '⭕ 正解！'; $('fb').className = 'feedback ok'; }
+    else { btn.classList.add('wrong'); $('fb').textContent = '❌ ざんねん！'; $('fb').className = 'feedback ng'; }
+    log.push({ ...s, right });
+    $('ok').textContent = ok;
+    $('bar').style.width = ((idx + 1) / 10 * 100) + '%';
+    $('next').textContent = idx === 9 ? '結果を見る →' : '次の問題 →';
+    $('next').classList.remove('hidden');
+  }
+
+  function nextQ() { if (idx === 9) return finish(); idx++; render(); }
+
+  const RANKS = [
+    [10, 'livマスター 👑', '全問正解！セトリ博士ですね…！'],
+    [8, 'ガチ勢 🔥', 'ほぼ完璧！いつも聴いてくれてるのが伝わります'],
+    [5, 'なかなかの常連 🎧', 'いい感じ！あと少しでガチ勢'],
+    [0, 'これから仲良くなろう 🌱', '配信に遊びにきてね！'],
+  ];
+  function finish() {
+    show('result');
+    window.fbTrack && fbTrack('quiz_finish', { score: ok });
+    $('score').textContent = ok;
+    const [, r, c] = RANKS.find(([min]) => ok >= min);
+    $('rank').textContent = r; $('comment').textContent = c;
+    const rv = $('review'); rv.innerHTML = '';
+    log.forEach(q => {
+      const d = document.createElement('div');
+      d.innerHTML = '<span class="m"></span><span class="t"></span><span class="a"></span>';
+      d.querySelector('.m').textContent = q.right ? '⭕' : '❌';
+      d.querySelector('.t').textContent = q.t;
+      d.querySelector('.a').textContent = q.a;
+      rv.appendChild(d);
+    });
+    $('copyBtn').textContent = '📋 結果をコピー';
+  }
+
+  function copyResult() {
+    const [, r] = RANKS.find(([min]) => ok >= min);
+    const text = `liv's Setlist アーティスト当てクイズ\n10問中 ${ok}問正解！【${r}】\n${log.map(q => q.right ? '⭕' : '❌').join('')}`;
+    const done = () => { $('copyBtn').textContent = '✓ コピーしました'; };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert(text); } ta.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+</script>
+<script type="module">
+  import { track } from './firebase-init.js';
+  window.fbTrack = track;
+</script>
+</body>
+</html>
