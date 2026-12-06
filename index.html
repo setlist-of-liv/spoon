@@ -25,6 +25,9 @@
   }
 
   html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  /* スマホで横にずれて白い部分が見えないように */
+  html, body { overflow-x: clip; }
+  .month-toggle > div:first-child { min-width: 0; flex: 1; }
 
   /* ── MONTH JUMP BAR ── */
   .month-bar {
@@ -420,7 +423,7 @@
   }
   .summary-detail {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
     padding: 10px 0 4px;
     border-top: 1px solid var(--border);
@@ -437,14 +440,14 @@
   }
   .detail-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
     font-size: 10px;
     color: var(--text3);
     padding: 2px 0;
   }
   .detail-item .d-rank { font-family: 'DM Mono', monospace; font-size: 9px; color: #333; min-width: 12px; }
-  .detail-item .d-name { color: #777; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail-item .d-name { color: #777; flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; } /* 長い曲名は折り返して全部見せる */
   .detail-item .d-count { font-family: 'DM Mono', monospace; font-size: 9px; color: #444; flex-shrink: 0; }
 
   /* ── MONTH BLOCK ── */
