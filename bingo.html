@@ -32,7 +32,7 @@
   .btn.ghost { color: var(--text); background: var(--bg1); border: 1px solid var(--border2); box-shadow: none; font-weight: 500; }
   .btn.sm { font-size: 12px; padding: 7px 14px; }
   .hidden { display: none !important; }
-  html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+  html, body { overflow-x: clip; -webkit-text-size-adjust: 100%; }   /* hiddenだとルーレットの固定が効かないのでclip */
   .grid-2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   .grid-2 > *, .stack > * { min-width: 0; }
   .stack { display: grid; gap: 14px; }
@@ -116,6 +116,8 @@
   .quick { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; }
   .quick::-webkit-scrollbar { display: none; }
   .quick button { flex-shrink: 0; font: 500 13px 'Noto Sans JP', sans-serif; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid var(--border2); border-radius: 100px; padding: 6px 12px; cursor: pointer; }
+  .quick button.mine { border-style: dashed; color: var(--accent); }
+  .quick button.edit { padding: 6px 9px; color: var(--text2); }
   .quick button:active { background: var(--accent-dim); transform: scale(.95); }
   .chat-form { display: flex; gap: 6px; margin-top: 10px; }
   .chat-form input { flex: 1; min-width: 0; font: 400 13px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(255,255,255,.04); border: 1px solid var(--border2); border-radius: 100px; padding: 8px 14px; outline: none; }
@@ -202,6 +204,14 @@
     .grid-2 { grid-template-columns: minmax(0, 1fr); }
     /* スマホは「ルーレット → カード → コメント → ランキング → 出た項目」の順に */
     #playerView .stack { display: contents; }
+    /* ルーレットは画面の上に固定（スクロールしても見える） */
+    #pRoulette { position: sticky; top: 0; z-index: 20; padding: .7rem .8rem; border-radius: 0 0 16px 16px; margin: 0 -12px; border-top: none;
+      background: linear-gradient(150deg, #0f3a3a, #0b2233 60%, #142446); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    #pRoulette .lbl { font-size: 9px; }
+    #pRoulette .r-song { font-size: 1.1rem; min-height: 1.4em; margin-top: 2px; }
+    #pRoulette .r-art { font-size: 11.5px; min-height: 1.2em; }
+    #pRoulette .r-no { margin-top: 0; font-size: 10px; }
+    #pRoulette.num .r-song { font-size: 2.2rem; }
     #pRoulette { order: 1; } #pCardPanel { order: 2; } #pChatPanel { order: 3; } #pRankPanel { order: 4; } #pDrawnPanel { order: 5; }
     /* iPhoneで入力欄をタップしたときに画面が拡大されて右にずれるのを防ぐ（16px未満だと自動で拡大される） */
     input, select, textarea, .chat-form input, input.name, .ed-row input { font-size: 16px !important; }
@@ -343,7 +353,7 @@
         <div class="reach-list" id="pReach"></div>
       </div>
       <div class="panel chat" id="pChatPanel"><div class="p-title">💬 コメント <small>ボタンでワンタップ送信</small></div><div class="chat-log" id="pChat"></div>
-        <div class="quick" id="pQuick"><button>👏</button><button>🎉</button><button>😂</button><button>おめでとう！</button><button>あと1つ…！</button><button>きた〜！</button></div>
+        <div class="quick" id="pQuick"></div>
         <form class="chat-form" onsubmit="event.preventDefault();sendChat('p')"><input id="pChatIn" maxlength="80" placeholder="コメントする" enterkeyhint="send" autocomplete="off"><button class="btn sm">送信</button></form></div>
     </div>
   </div>
@@ -451,12 +461,30 @@
     postChat(prefix === 'h' ? { name: '開催者', text: mask(text), host: true } : { name: me.name, text: mask(text) });
     input.value = '';
   }
-  $('pQuick').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || !me) return;
-    if (Date.now() - lastSent < 500) return;
-    lastSent = Date.now();
-    postChat({ name: me.name, text: b.textContent });
-  });
+  // ワンタップで送れるコメント（最後の1つは参加者が自由に決められる）
+  const QUICK = ['👏', '🎉', 'おめでとう！', 'あと1つ…！', 'きた〜！'];
+  function renderQuick() {
+    const box = $('pQuick'), mine = localStorage.getItem('lb-quick-mine') || '';
+    box.innerHTML = '';
+    const add = (text, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; if (cls) b.className = cls; b.onclick = fn; box.appendChild(b); };
+    const send = text => () => {
+      if (!me || Date.now() - lastSent < 500) return;
+      lastSent = Date.now();
+      postChat({ name: me.name, text });
+    };
+    QUICK.forEach(t => add(t, '', send(t)));
+    if (mine) { add(mine, 'mine', send(mine)); add('✎', 'edit', editQuick); }
+    else add('＋ じぶん用', 'mine', editQuick);
+  }
+  function editQuick() {
+    const cur = localStorage.getItem('lb-quick-mine') || '';
+    const v = prompt('ワンタップで送りたいコメントを1つ登録できます（20文字まで）\n空にすると消せます', cur);
+    if (v === null) return;
+    const t = mask(v.trim()).slice(0, 20);
+    t ? localStorage.setItem('lb-quick-mine', t) : localStorage.removeItem('lb-quick-mine');
+    renderQuick();
+  }
+  renderQuick();
   function deleteChat(id) { BK.deleteChat(id).catch(() => toast('削除できませんでした')); }
   function renderChat() {
     const el = role === 'host' ? $('hChat') : role === 'player' ? $('pChat') : null; if (!el) return;
