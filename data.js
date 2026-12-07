@@ -22,13 +22,25 @@
 //  ▼ 更新したら LAST_UPDATED の日付も変えてください（ページ上部の「updated」に出ます）
 // ════════════════════════════════════════════════
 
-const LAST_UPDATED = "2026/12/04";
+const LAST_UPDATED = "2026/12/06";
 
 // 2026年（新しい月が上・各月の中も新しい配信が上）
 const SETLISTS = [
 
   // ══ December — 12月 ══
   { id: "m12", name: "December — 12月", sessions: [
+    { id: "s1206", num: "#02", title: "12月6日", songs: [
+      ["FOCUS", "KIRA"],
+      ["ディナーベル", "はるまきごはん"],
+      ["あなたのことをおしえて", "キタニタツヤ"],
+      ["チョイス", "NAME.O"],
+      ["ゴールデンイエロー", "FLG4"],
+      ["Suddenly", "ONE OK ROCK"],
+      ["ありふれた世界の果てに", "YAO"],
+      ["終焉レクイエム", "MY FIRST STORY"],
+      ["WANTCHU", "keshi"],
+      ["虚言NEUROSE", "MY FIRST STORY"],
+    ]},
     { id: "s1204", num: "#01", title: "12月4日", songs: [
       ["Soranji", "Mrs. GREEN APPLE"],
       ["First Love", "宇多田ヒカル"],
