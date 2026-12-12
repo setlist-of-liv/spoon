@@ -2462,6 +2462,21 @@ function playBalloon(n) {
     if (!b.classList.contains('open')) toggleGameBlock();
     b.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // ゲームの「← ミニゲーム一覧へ」やブラウザの戻るで来たとき：ミニゲーム欄を開いてそこを表示
+  function openGamesFromHash() {
+    if (location.hash !== '#games') return;
+    const b = document.getElementById('gameBlock'); if (!b) return;
+    if (!b.classList.contains('open')) toggleGameBlock();
+    b.scrollIntoView({ block: 'start' });
+  }
+  if (location.hash === '#games' && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // 画面の組み立てが終わるまで位置がずれることがあるので、少し間をおいて何回か合わせる
+  window.addEventListener('load', () => [50, 400, 1000].forEach(ms => setTimeout(openGamesFromHash, ms)));
+  window.addEventListener('hashchange', openGamesFromHash);
+  // ゲームを開くときに #games を残しておく（ブラウザの戻るでミニゲーム欄にもどれる）
+  document.addEventListener('click', e => {
+    if (e.target.closest('.game-card')) { try { history.replaceState(null, '', '#games'); } catch (err) {} }
+  });
 </script>
 <script type="module">
   import { configured, database } from './firebase-init.js';
