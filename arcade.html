@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>曲名アーケード | liv's Setlist Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=DM+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg1: rgba(160,255,230,0.045); --bg2: rgba(160,255,230,0.08);
+    --border: rgba(160,255,230,0.09); --border2: rgba(160,255,230,0.18);
+    --text: #e3f5f2; --text2: #7fa8a3; --text3: #5a807b;
+    --accent: #6ff0d4; --grad: linear-gradient(90deg, #3ee0c0, #7ab8ff); --ng: #ff8a9a;
+  }
+  html, body { overflow-x: clip; }
+  body { background: radial-gradient(ellipse at top, #0f2e30 0%, #071415 65%) fixed; color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300; line-height: 1.6; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 2rem 14px 4rem; }
+  .back { display: inline-block; font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; color: var(--text2); text-decoration: none; margin-bottom: .8rem; }
+  .back:hover { color: var(--accent); }
+  .eye { font: 500 10px 'DM Mono', monospace; letter-spacing: .3em; color: var(--accent); }
+  h1 { font: 800 1.6rem 'Inter', 'Noto Sans JP', sans-serif; letter-spacing: -.02em; color: #fff; margin: 4px 0 .3rem; }
+  .lead { font-size: 12.5px; color: var(--text2); margin-bottom: 1rem; }
+  .card { background: var(--bg1); border: 1px solid var(--border2); border-radius: 20px; padding: .9rem .8rem 1rem; scroll-margin-top: 8px; }
+  .hidden { display: none !important; }
+
+  .seg { display: flex; gap: 4px; background: rgba(255,255,255,.03); border: 1px solid var(--border2); border-radius: 100px; padding: 3px; margin-bottom: 8px; }
+  .seg button { flex: 1; font: 500 12.5px 'Noto Sans JP', sans-serif; color: var(--text2); background: none; border: none; border-radius: 100px; padding: 7px 6px; cursor: pointer; white-space: nowrap; }
+  .seg button.on { color: #062420; background: var(--grad); font-weight: 700; }
+  .seg.grid2 { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; }
+  .seg.grid2 button { border-radius: 14px; font-size: 13.5px; padding: 9px 4px; }
+
+  .btn { font: 700 13px 'Noto Sans JP', sans-serif; color: #062420; background: var(--grad); border: none; border-radius: 100px; padding: 9px 20px; cursor: pointer; box-shadow: 0 0 18px rgba(62,224,192,.25); }
+  .btn.ghost { color: var(--text); background: var(--bg1); border: 1px solid var(--border2); box-shadow: none; font-weight: 500; }
+  .btn.small { font-size: 12px; padding: 6px 14px; }
+  .btn.big { font-size: 15px; padding: 11px 30px; }
+  .btn:active { transform: scale(.97); }
+
+  .hud { display: flex; justify-content: space-between; align-items: center; gap: 6px; font: 500 12px 'DM Mono', 'Noto Sans JP', monospace; color: var(--text2); margin: 0 2px .5rem; min-height: 22px; }
+  .hud b { color: #fff; font-size: 14px; }
+  .stage { position: relative; border-radius: 14px; overflow: hidden; background: rgba(0,0,0,.22); border: 1px solid var(--border); }
+  #cv { display: block; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .ov { position: absolute; inset: 0; display: flex; padding: 1rem; background: rgba(5,18,19,.84); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); overflow-y: auto; }
+  .ov-in { margin: auto; width: 100%; text-align: center; }
+  .ov-ico { font-size: 40px; line-height: 1.2; }
+  .ov-title { font: 800 1.35rem 'Inter', 'Noto Sans JP', sans-serif; color: #fff; margin: 4px 0; }
+  .ov-how { font-size: 12px; color: var(--text2); margin: .3rem auto 1rem; max-width: 330px; text-align: left; }
+  .ov-how b { color: var(--accent); font-weight: 500; }
+  .ov-score { font-size: 14px; color: #fff; margin-bottom: .6rem; }
+  .ov-score b { font-size: 1.4rem; color: var(--accent); }
+  .ov-lt { font-size: 10.5px; color: var(--text3); text-align: left; margin-bottom: 3px; }
+  .ov-list { max-height: 112px; overflow-y: auto; text-align: left; font-size: 11.5px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
+  .ov-list div { overflow-wrap: anywhere; }
+  .share { text-align: left; white-space: pre-wrap; word-break: break-all; font: 12px/1.6 'Noto Sans JP', sans-serif; color: var(--text); background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; }
+  .share-label { font-size: 10.5px; color: var(--text3); text-align: left; margin: 0 0 3px; }
+  .ov-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  footer { text-align: center; font-size: 10.5px; color: var(--text3); padding: 0 16px 2rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← liv's Setlist Records</a>
+  <div class="eye">MINI GAME</div>
+  <h1>曲名アーケード</h1>
+  <p class="lead">歌枠で歌われた曲で遊ぶアクションゲーム。1回1分くらいで遊べます♩</p>
+
+  <div class="seg grid2" id="gameSeg">
+    <button data-v="tower" class="on">🏗️ 曲名タワー</button>
+    <button data-v="target">🎯 ターゲット</button>
+  </div>
+  <div class="seg" id="lvSeg">
+    <button data-v="easy" class="on">EASY</button>
+    <button data-v="normal">NORMAL</button>
+    <button data-v="hard">HARD</button>
+  </div>
+
+  <section class="card" id="card">
+    <div class="hud" id="hud"></div>
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="ov" id="ov"></div>
+    </div>
+    <div id="extra"></div>
+  </section>
+</div>
+<footer>曲名は liv's Setlist Records のセトリから使っています</footer>
+
+<script src="data.js"></script>
+<script>
+  // ═════════ 曲データ ═════════
+  const $ = id => document.getElementById(id);
+  const unesc = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const MEMO_RE = /\s*[（(][^()（）]*(ver|ソロ|音源|キー|コメント|セリフ|乗り遅れ|riki|liv|sekqi|[\u{1F300}-\u{1FAFF}☀-➿])[^()（）]*[)）]/giu;
+  const cleanArtist = a => String(a || '').replace(MEMO_RE, '').trim();
+
+  const sessions = [];
+  (typeof SETLISTS !== 'undefined' ? SETLISTS : []).forEach(m => m.sessions.forEach(s => sessions.push(s)));
+  (typeof REPLAYS_2025 !== 'undefined' ? REPLAYS_2025 : []).forEach(s => sessions.push(s));
+  const SONGMAP = new Map();
+  sessions.forEach(s => (s.songs || []).forEach(x => {
+    if (!Array.isArray(x)) return;
+    const t = unesc(x[0]).trim(), a = cleanArtist(unesc(x[1]));
+    if (!t || !a) return;
+    const k = t + '\u0000' + a;
+    if (!SONGMAP.has(k)) SONGMAP.set(k, { t, a, n: 0 });
+    SONGMAP.get(k).n++;
+  }));
+  const SONGS = [...SONGMAP.values()];
+
+  // アーティストごとの曲（ターゲット用）
+  const ARTISTS = new Map();
+  SONGS.forEach(s => { if (!ARTISTS.has(s.a)) ARTISTS.set(s.a, []); ARTISTS.get(s.a).push(s); });
+
+  // ═════════ キャンバス・共通 ═════════
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const FONT = "'Noto Sans JP', sans-serif";
+  let W = 340, H = 440, shakeT = 0, fx = [];
+  function resize() {
+    W = Math.floor(cv.parentElement.clientWidth);
+    H = Math.round(Math.max(380, Math.min(W * 1.3, 580)));
+    const d = window.devicePixelRatio || 1;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.height = H + 'px';
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function fit(text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    let s = [...text];
+    while (s.length > 1 && ctx.measureText(s.join('') + '…').width > maxW) s.pop();
+    return s.join('') + '…';
+  }
+  function gradH(x, w) { const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#3ee0c0'); g.addColorStop(1, '#7ab8ff'); return g; }
+  function pop(x, y, text, color = '#6ff0d4', size = 14) { fx.push({ k: 't', x, y, text, color, size, life: 0, max: 1.1 }); }
+  function burst(x, y, color, n = 10) {
+    for (let i = 0; i < n; i++) fx.push({ k: 'p', x, y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .5) * 260 - 60, life: 0, max: .6, color });
+  }
+  function drawFx(dt) {
+    fx.forEach(f => f.life += dt);
+    fx = fx.filter(f => f.life < f.max);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fx.forEach(f => {
+      ctx.globalAlpha = Math.max(0, 1 - f.life / f.max);
+      if (f.k === 't') {
+        ctx.font = `700 ${f.size}px ${FONT}`; ctx.fillStyle = f.color;
+        ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6;
+        ctx.fillText(f.text, Math.min(W - 10, Math.max(10, f.x)), f.y - f.life * 34);
+        ctx.shadowBlur = 0;
+      } else {
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt;
+        ctx.fillStyle = f.color; ctx.fillRect(f.x - 2, f.y - 2, 4, 4);
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+  let hudCache = '';
+  function setHud(html) { if (html !== hudCache) { hudCache = html; $('hud').innerHTML = html; } }
+  const hearts = n => '❤️'.repeat(Math.max(0, n)) + '🤍'.repeat(Math.max(0, 3 - n));
+  const num = n => n.toLocaleString('ja-JP');
+
+  // ═════════ B. 曲名タワー ═════════
+  const TOWER_COLORS = ['#3ee0c0', '#4cd6cc', '#5acbd8', '#68c0e6', '#76b6f4', '#7ab8ff', '#6cc6ea', '#5ed2d6'];
+  const B = {
+    name: '曲名タワー', ico: '🏗️',
+    CFG: {
+      easy:   { w0: .72, sp: 105, acc: 5, pf: 7, grow: true,  min: 4 },
+      normal: { w0: .62, sp: 145, acc: 7, pf: 5, grow: false, min: 2 },
+      hard:   { w0: .52, sp: 195, acc: 9, pf: 4, grow: false, min: 1 },
+    },
+    init() {
+      const c = this.c = this.CFG[lv];
+      this.pool = SONGS.filter(s => s.n >= c.min && [...s.t].length <= 26);
+      if (this.pool.length < 20) this.pool = SONGS;
+      this.bh = Math.round(Math.min(40, Math.max(32, H / 13)));
+      this.baseY = H - 14;
+      const w = Math.round(W * c.w0);
+      this.stack = [{ x: (W - w) / 2, w, s: null }];
+      this.cam = 0; this.deb = []; this.perfect = 0; this.ending = 0; this.dir = 1;
+      this.newCard(); this.hud();
+      $('extra').innerHTML = '';
+    },
+    newCard() {
+      const top = this.stack[this.stack.length - 1];
+      this.dir *= -1;
+      this.cur = { x: this.dir > 0 ? 0 : W - top.w, w: top.w, s: pick(this.pool), dir: this.dir };
+      this.speed = this.c.sp + this.c.acc * (this.stack.length - 1);
+    },
+    levelY(i) { return this.baseY - (i + 1) * this.bh; },
+    update(dt) {
+      if (this.ending) { this.ending -= dt; if (this.ending <= 0) { this.ending = 0; gameOver('GAME OVER'); } }
+      else if (this.cur) {
+        const c = this.cur; c.x += c.dir * this.speed * dt;
+        if (c.x < 0) { c.x = 0; c.dir = 1; } if (c.x > W - c.w) { c.x = W - c.w; c.dir = -1; }
+      }
+      this.anim(dt);
+    },
+    anim(dt) {
+      const goal = Math.max(0, H * .34 - this.levelY(this.stack.length));
+      this.cam += (goal - this.cam) * Math.min(1, dt * 6);
+      this.deb.forEach(d => { d.vy += 900 * dt; d.y += d.vy * dt; d.x += d.vx * dt; d.rot += d.vr * dt; });
+      this.deb = this.deb.filter(d => d.y + this.cam < H + 80);
+    },
+    tap() {
+      if (this.ending || !this.cur) return;
+      const c = this.cur, top = this.stack[this.stack.length - 1], y = this.levelY(this.stack.length);
+      if (Math.abs(c.x - top.x) <= this.c.pf) {
+        const nw = this.c.grow ? Math.min(top.w + 6, Math.round(W * this.c.w0)) : top.w;
+        const nx = Math.max(0, Math.min(W - nw, top.x - (nw - top.w) / 2));
+        this.stack.push({ x: nx, w: nw, s: c.s }); this.perfect++;
+        pop(W / 2, y + this.cam - 6, 'PERFECT!', '#ffd27a', 17);
+        burst(nx, y + this.cam + this.bh / 2, '#ffd27a', 6); burst(nx + nw, y + this.cam + this.bh / 2, '#ffd27a', 6);
+      } else {
+        const l = Math.max(c.x, top.x), r = Math.min(c.x + c.w, top.x + top.w), ov = r - l;
+        if (ov <= 0) {
+          this.deb.push({ x: c.x, y, w: c.w, s: c.s, vy: 0, vx: c.dir * 50, rot: 0, vr: c.dir * 2 });
+          this.cur = null; this.ending = .9; shakeT = .3; this.hud(); return;
+        }
+        if (c.x < top.x) this.deb.push({ x: c.x, y, w: top.x - c.x, s: null, vy: 0, vx: -70, rot: 0, vr: -3 });
+        else this.deb.push({ x: r, y, w: c.x + c.w - r, s: null, vy: 0, vx: 70, rot: 0, vr: 3 });
+        this.stack.push({ x: l, w: ov, s: c.s });
+      }
+      this.newCard(); this.hud();
+    },
+    key(k) { if (k === ' ' || k === 'ArrowDown' || k === 'Enter') this.tap(); },
+    card(x, y, w, s, i, active, deb) {
+      const h = this.bh - 3;
+      rr(x, y, w, h, 6);
+      if (i === 0 && !s && !deb) { ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); }
+      else { ctx.fillStyle = active ? gradH(x, w) : TOWER_COLORS[i % TOWER_COLORS.length]; ctx.globalAlpha *= active ? 1 : .88; ctx.fill(); ctx.globalAlpha = deb ? .8 : 1; }
+      if (active) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (i === 0 && !s && !deb) {
+        ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = `500 11px 'DM Mono', monospace`;
+        ctx.fillText('♪ STAGE', x + w / 2, y + h / 2 + 1); return;
+      }
+      if (!s || w < 26) return;
+      ctx.fillStyle = '#062420';
+      if (h >= 28 && w > 100) {
+        ctx.font = `700 12px ${FONT}`; ctx.fillText(fit(s.t, w - 12), x + w / 2, y + h * .37);
+        ctx.font = `500 9px ${FONT}`; ctx.fillText(fit(s.a, w - 12), x + w / 2, y + h * .74);
+      } else {
+        ctx.font = `700 11px ${FONT}`; ctx.fillText(fit(s.t, w - 8), x + w / 2, y + h / 2 + 1);
+      }
+    },
+    draw() {
+      const cam = this.cam;
+      ctx.fillStyle = 'rgba(160,255,230,.12)'; ctx.fillRect(0, this.baseY + cam, W, 2);
+      this.stack.forEach((b, i) => { const y = this.levelY(i) + cam; if (y > H || y < -this.bh) return; this.card(b.x, y, b.w, b.s, i, false); });
+      if (this.cur) this.card(this.cur.x, this.levelY(this.stack.length) + cam, this.cur.w, this.cur.s, this.stack.length, true);
+      this.deb.forEach(d => {
+        ctx.save(); ctx.translate(d.x + d.w / 2, d.y + cam + this.bh / 2); ctx.rotate(d.rot); ctx.globalAlpha = .8;
+        this.card(-d.w / 2, -this.bh / 2, d.w, d.s, 3, false, true); ctx.restore(); ctx.globalAlpha = 1;
+      });
+      const n = this.stack.length - 1;
+      if (n > 0) {
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(160,255,230,.5)';
+        ctx.font = `500 10px 'DM Mono', monospace`; ctx.fillText(`${n}F`, W - 6, this.levelY(n) + cam + this.bh / 2);
+      }
+    },
+    hud() { setHud(`<span>🏗️ <b>${this.stack.length - 1}</b> 曲</span><span>PERFECT <b>${this.perfect}</b></span><span>${LVL[lv]}</span>`); },
+    result() {
+      const n = this.stack.length - 1;
+      return {
+        main: `<b>${n}</b> 曲つみあげた！`,
+        lt: '積んだ曲（下から順に）', list: this.stack.slice(1).map((b, i) => `${i + 1}. ${b.s.t} / ${b.s.a}`),
+        share: `🏗️ 曲名タワー［${LVL[lv]}］\n${n}曲つみあげた！（PERFECT ${this.perfect}回）`,
+      };
+    },
+  };
+
+  // ═════════ D. アーティスト・ターゲット ═════════
+  const D = {
+    name: 'アーティスト・ターゲット', ico: '🎯',
+    CFG: {
+      easy:   { sp: [36, 52], gap: .95, ratio: .5,  chg: 20, minSongs: 5 },
+      normal: { sp: [48, 72], gap: .8,  ratio: .4,  chg: 15, minSongs: 4 },
+      hard:   { sp: [62, 92], gap: .65, ratio: .33, chg: 10, minSongs: 3 },
+    },
+    init() {
+      const c = this.c = this.CFG[lv];
+      this.arts = [...ARTISTS.entries()].filter(([, l]) => l.length >= c.minSongs).map(([a, l]) => ({ a, l }));
+      if (this.arts.length < 3) this.arts = [...ARTISTS.entries()].filter(([, l]) => l.length >= 2).map(([a, l]) => ({ a, l }));
+      this.top = 58; this.bs = []; this.score = 0; this.hits = 0; this.combo = 0; this.maxc = 0;
+      this.lives = 3; this.time = 60; this.st = 0; this.miss = []; this.target = null; this.flash = 0;
+      this.newTarget(); this.flash = 0; this.hud(); $('extra').innerHTML = '';
+    },
+    newTarget() {
+      let t, k = 0; do { t = pick(this.arts); k++; } while (this.target && t.a === this.target.a && k < 10);
+      this.target = t; this.chg = this.c.chg; this.flash = 1.2;
+    },
+    spawn() {
+      const isT = Math.random() < this.c.ratio;
+      let s; if (isT) s = pick(this.target.l); else { do { s = pick(SONGS); } while (s.a === this.target.a); }
+      ctx.font = `700 12.5px ${FONT}`;
+      const t = fit(s.t, W * .6), w = ctx.measureText(t).width + 28, h = 30;
+      let x, k = 0;
+      do { x = 8 + Math.random() * (W - w - 16); k++; } while (k < 10 && this.bs.some(b => b.y < this.top + 50 && x < b.x + b.w + 6 && b.x < x + w + 6));
+      this.bs.push({ s, t, x, y: this.top - h, w, h, ox: 0, ph: Math.random() * 6, vy: this.c.sp[0] + Math.random() * (this.c.sp[1] - this.c.sp[0]) });
+    },
+    update(dt) {
+      this.time -= dt;
+      if (this.time <= 0) { this.time = 0; this.hud(); gameOver('TIME UP'); return; }
+      this.chg -= dt;
+      if (this.chg <= 0) { this.newTarget(); pop(W / 2, this.top + 30, 'ターゲット交代！', '#ffd27a', 16); }
+      if (this.flash > 0) this.flash -= dt;
+      this.st -= dt;
+      if (this.st <= 0) { this.st = this.c.gap * (.8 + Math.random() * .4); this.spawn(); }
+      this.bs.forEach(b => { b.y += b.vy * dt; b.ox = Math.sin(b.ph + b.y / 38) * 7; });
+      const out = this.bs.filter(b => b.y > H);
+      this.bs = this.bs.filter(b => b.y <= H);
+      if (out.some(b => b.s.a === this.target.a)) this.combo = 0;
+      this.hud();
+    },
+    tap(x, y) {
+      let best = null;
+      this.bs.forEach(b => {
+        const bx = b.x + b.ox;
+        if (x >= bx - 6 && x <= bx + b.w + 6 && y >= b.y - 8 && y <= b.y + b.h + 8 && (!best || b.y > best.y)) best = b;
+      });
+      if (!best) return;
+      this.bs.splice(this.bs.indexOf(best), 1);
+      const cx = best.x + best.ox + best.w / 2, cy = best.y + best.h / 2;
+      if (best.s.a === this.target.a) {
+        this.hits++; this.combo++; this.maxc = Math.max(this.maxc, this.combo);
+        const pts = 100 + (this.combo - 1) * 20; this.score += pts;
+        burst(cx, cy, '#6ff0d4', 12); pop(cx, cy - 6, '+' + pts + (this.combo > 1 ? `  ${this.combo}コンボ` : ''), '#6ff0d4', 14);
+      } else {
+        this.combo = 0; this.lives--; shakeT = .25; this.miss.push(best.s);
+        burst(cx, cy, '#ff8a9a', 10);
+        const a = [...best.s.a].length > 14 ? [...best.s.a].slice(0, 13).join('') + '…' : best.s.a;
+        pop(cx, cy - 6, `✕ ${a} の曲`, '#ff8a9a', 13);
+        if (this.lives <= 0) { this.hud(); gameOver('GAME OVER'); return; }
+      }
+      this.hud();
+    },
+    draw() {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 12.5px ${FONT}`;
+      this.bs.forEach(b => {
+        const x = b.x + b.ox; rr(x, b.y, b.w, b.h, b.h / 2);
+        ctx.fillStyle = 'rgba(26,68,72,.92)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(160,255,230,.35)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillText(b.t, x + b.w / 2, b.y + b.h / 2 + 1);
+      });
+      ctx.fillStyle = 'rgba(7,24,25,.94)'; ctx.fillRect(0, 0, W, this.top);
+      ctx.fillStyle = this.flash > 0 ? `rgba(255,210,122,${Math.min(1, this.flash)})` : 'rgba(160,255,230,.25)';
+      ctx.fillRect(0, this.top - 2, W, 2);
+      ctx.font = `500 10px 'DM Mono', monospace`; ctx.fillStyle = '#6ff0d4'; ctx.fillText('🎯 TARGET', W / 2, 14);
+      ctx.font = `800 19px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText(fit(this.target.a, W - 110), W / 2, 37);
+      ctx.textAlign = 'right'; ctx.font = `500 10px 'DM Mono', 'Noto Sans JP', monospace`; ctx.fillStyle = '#7fa8a3';
+      ctx.fillText(`交代まで ${Math.ceil(this.chg)}s`, W - 8, 14);
+      ctx.textAlign = 'left'; ctx.fillText(this.combo > 1 ? `${this.combo} COMBO` : '', 8, 14);
+    },
+    hud() { setHud(`<span>${hearts(this.lives)}</span><span>⏱ <b>${Math.ceil(this.time)}</b></span><span><b>${num(this.score)}</b> 点</span>`); },
+    result() {
+      return {
+        main: `<b>${this.hits}</b> 曲ヒット！ 最大 ${this.maxc} コンボ`,
+        lt: this.miss.length ? 'まちがえた曲（覚えておこう！）' : '', list: this.miss.map(s => `${s.t} → ${s.a}`),
+        share: `🎯 アーティスト・ターゲット［${LVL[lv]}］\n${this.hits}曲ヒット！最大${this.maxc}コンボ（${num(this.score)}点）`,
+      };
+    },
+  };
+
+  // ═════════ あそびかた ═════════
+  const LVL = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' };
+  const HOW = {
+    tower: {
+      base: '左右に動く曲カードを、<b>タップして積み上げよう</b>。はみ出した部分は切れて、カードがどんどん細くなります。ぴったり重ねると <b>PERFECT</b>！',
+      easy: 'ゆっくり。PERFECTを出すとカードが少し太くもどります。',
+      normal: '少し速め。積むほど速くなります。',
+      hard: '最初から細くて速い！',
+    },
+    target: {
+      base: '画面の上に出ている<b>ターゲットのアーティストの曲だけ</b>をタップ！ほかの人の曲を撃つとライフが減ります。連続で当てるとコンボで高得点。制限時間は60秒。',
+      easy: 'ターゲットは20秒ごとに交代。半分くらいがターゲットの曲です。',
+      normal: 'ターゲットは15秒ごとに交代。',
+      hard: 'ターゲットは10秒ごとに交代。速くて、ターゲットの曲は少なめ！',
+    },
+  };
+
+  // ═════════ 進行 ═════════
+  const GAMES = { tower: B, target: D };
+  let game = 'tower', lv = 'easy', state = 'ready', g = B, lastResult = null;
+
+  function setup() {
+    resize(); fx = []; shakeT = 0; hudCache = '';
+    g = GAMES[game]; g.init(); state = 'ready';
+    showReady(); syncURL();
+  }
+  function showReady() {
+    $('ov').innerHTML = `<div class="ov-in"><div class="ov-ico">${g.ico}</div><div class="ov-title">${g.name}</div>
+      <p class="ov-how">${HOW[game].base}<br>【${LVL[lv]}】${HOW[game][lv]}</p>
+      <button class="btn big" id="startBtn">▶ スタート</button></div>`;
+    $('ov').classList.remove('hidden');
+    $('startBtn').onclick = start;
+  }
+  function start() {
+    state = 'play'; $('ov').classList.add('hidden');
+    $('card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function gameOver(reason) {
+    if (state !== 'play') return;
+    state = 'over';
+    const r = lastResult = g.result();
+    r.share += '\n' + shareURL();
+    $('ov').innerHTML = `<div class="ov-in"><div class="ov-title">${reason}</div>
+      <div class="ov-score">${r.main}</div>
+      ${r.list.length ? `<div class="ov-lt">${r.lt}</div><div class="ov-list">${r.list.map(s => `<div>${esc(s)}</div>`).join('')}</div>` : ''}
+      <div class="share-label">シェアされる文</div><div class="share">${esc(r.share)}</div>
+      <div class="ov-btns"><button class="btn small" id="copyBtn">📋 結果をコピー</button><button class="btn ghost small" id="againBtn">🔄 もう一度</button></div></div>`;
+    setTimeout(() => $('ov').classList.remove('hidden'), 250);
+    $('copyBtn').onclick = copyResult;
+    $('againBtn').onclick = () => { setup(); start(); };
+  }
+  function copyResult() {
+    const text = lastResult ? lastResult.share : '', btn = $('copyBtn');
+    const done = () => { btn.textContent = '✓ コピーしました'; };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert(text); } ta.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+
+  let last = performance.now();
+  function loop(t) {
+    const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t;
+    if (state === 'play') g.update(dt); else if (g === B && state === 'over') B.anim(dt);
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    if (shakeT > 0) { shakeT -= dt; ctx.translate((Math.random() - .5) * 7, (Math.random() - .5) * 7); }
+    g.draw(); drawFx(dt);
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'play') return;
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    g.tap(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (state === 'ready' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); start(); return; }
+    if (state !== 'play' || !g.key) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); g.key(e.key); }
+  });
+  let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (state === 'ready') setup(); }, 200); });
+
+  // ── URL（?g=tower&lv=hard でゲームと難易度を直接ひらける） ──
+  const SITE = 'https://setlist-of-liv.github.io/spoon/';
+  const PAGE = 'arcade.html';
+  const query = () => `?g=${game}&lv=${lv}`;
+  const shareURL = () => SITE + PAGE + query();
+  function syncURL() { try { history.replaceState(null, '', query()); } catch (e) {} }
+  function readURL() {
+    const q = new URLSearchParams(location.search);
+    if (GAMES[q.get('g')]) game = q.get('g');
+    if (LVL[q.get('lv')]) lv = q.get('lv');
+    [['gameSeg', game], ['lvSeg', lv]].forEach(([id, v]) =>
+      $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)));
+  }
+  function seg(id, set) {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      set(b.dataset.v); setup();
+    });
+  }
+  seg('gameSeg', v => game = v); seg('lvSeg', v => lv = v);
+  readURL(); setup();
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

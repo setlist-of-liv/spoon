@@ -182,6 +182,8 @@
   .plt.tw    .plt-dot { background: #1d9bf0; }
   .plt.tc    .plt-dot { background: #c8ff00; }
   .plt.ms    .plt-dot { background: #6A0DAD; }
+  .plt.game { border-color: rgba(111,240,212,.45) !important; color: #6ff0d4 !important; }
+  #gameBlock { scroll-margin-top: 12px; }
   .plt.lt .plt-dot {
     background: none;
     font-size: 12px;
@@ -763,6 +765,7 @@
     <a class="plt ms" href="https://www.spooncast.net/jp/channel/316309347/tab/home?plan=0" target="_blank" rel="noopener">
       <span class="plt-dot"></span>Membership
     </a>
+    <a class="plt game" href="#gameBlock" onclick="goGameBlock(event)">🎮 ミニゲーム</a>
    
   </nav>
 </header>
@@ -1089,6 +1092,22 @@
         <span class="game-txt">
           <span class="game-name">曲名クロスワード</span>
           <span class="game-desc">アーティスト名と文字数をヒントに、曲名でマスをうめよう！ひらがなで答えてもOK。</span>
+        </span>
+        <span class="game-go">遊ぶ →</span>
+      </a>
+      <a class="game-card" href="arcade.html?g=tower">
+        <span class="game-ico">🏗️</span>
+        <span class="game-txt">
+          <span class="game-name">曲名タワー</span>
+          <span class="game-desc">左右に動く曲カードをタップして積み上げよう！ぴったり重ねるとPERFECT。</span>
+        </span>
+        <span class="game-go">遊ぶ →</span>
+      </a>
+      <a class="game-card" href="arcade.html?g=target">
+        <span class="game-ico">🎯</span>
+        <span class="game-txt">
+          <span class="game-name">アーティスト・ターゲット</span>
+          <span class="game-desc">降ってくる曲から、ターゲットのアーティストの曲だけを撃ち抜こう！60秒勝負。</span>
         </span>
         <span class="game-go">遊ぶ →</span>
       </a>
@@ -2435,6 +2454,13 @@ function playBalloon(n) {
     const b = document.getElementById('gameBlock');
     b.classList.toggle('open');
     if (b.classList.contains('open') && window.checkBingoLive) window.checkBingoLive();
+  }
+  // 上の「🎮 ミニゲーム」ボタン：ミニゲーム欄を開いてそこまでスクロール
+  function goGameBlock(e) {
+    e.preventDefault();
+    const b = document.getElementById('gameBlock');
+    if (!b.classList.contains('open')) toggleGameBlock();
+    b.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 </script>
 <script type="module">
