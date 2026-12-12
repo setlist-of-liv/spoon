@@ -24,6 +24,15 @@
 
 const LAST_UPDATED = "2026/12/07";
 
+// ── CAST（「よく歌った曲」の上にパネルで並びます。新しいCASTはいちばん上に足す）──
+//    { title: "曲名", kind: "cover", url: "CASTのURL", color: ["左上の色", "右下の色"] },
+//    ・url は「?utm_source=…」より前だけでOK
+//    ・color を書かないと、ミント→青 になります
+const CASTS = [
+  { title: "ゴーストタウン", kind: "cover", url: "https://www.spooncast.net/jp/cast/7071225", color: ["#3ee0c0", "#4a7bd8"] },
+  { title: "VVS",            kind: "cover", url: "https://www.spooncast.net/jp/cast/7053654", color: ["#3ee0c0", "#4a1f8a"] },
+];
+
 // 2026年（新しい月が上・各月の中も新しい配信が上）
 const SETLISTS = [
 

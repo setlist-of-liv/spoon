@@ -811,6 +811,62 @@
 <!-- MONTH JUMP BAR（data.js から自動生成・スクロールしても上部に固定） -->
 <nav class="month-bar" id="monthBar" aria-label="月ジャンプ"></nav>
 
+<!-- CAST（data.js の CASTS から自動で並びます） -->
+<style>
+  .cast-section { position: relative; z-index: 1; max-width: 780px; margin: 0.75rem auto 0; padding: 0 2rem; }
+  .cast-section[hidden] { display: none; }
+  .cast-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0.25rem 8px; }
+  .cast-title { font-family: 'Noto Sans JP', sans-serif; font-size: 13px; font-weight: 700; color: #fff; letter-spacing: .02em; }
+  .cast-more {
+    font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap;
+    padding: 4px 10px; border: 1px solid rgba(111,240,212,.3); border-radius: 999px; transition: background .2s;
+  }
+  @media (hover: hover) { .cast-more:hover { background: rgba(111,240,212,.1); } }
+  .cast-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .cast-card {
+    display: block; text-decoration: none; color: inherit; border-radius: 16px; overflow: hidden;
+    background: var(--bg1); border: 1px solid var(--border);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  @media (hover: hover) { .cast-card:hover { transform: translateY(-3px); border-color: rgba(111,240,212,.35); box-shadow: 0 8px 24px rgba(0,0,0,.35); } }
+  .cast-card:active { transform: scale(.98); }
+  .cast-art {
+    position: relative; aspect-ratio: 16 / 10; display: flex; align-items: flex-end; justify-content: center; gap: 4px;
+    padding-bottom: 18%; overflow: hidden;
+    background: radial-gradient(circle at 25% 20%, rgba(255,255,255,.18), transparent 45%), linear-gradient(135deg, var(--c1), var(--c2));
+  }
+  .cast-art .bar { width: 5px; border-radius: 3px; background: rgba(255,255,255,.85); height: 20%; animation: castWave 1.2s ease-in-out infinite; }
+  .cast-art .bar:nth-child(2){animation-delay:-.2s}.cast-art .bar:nth-child(3){animation-delay:-.4s}.cast-art .bar:nth-child(4){animation-delay:-.6s}
+  .cast-art .bar:nth-child(5){animation-delay:-.8s}.cast-art .bar:nth-child(6){animation-delay:-1s}.cast-art .bar:nth-child(7){animation-delay:-.3s}
+  @keyframes castWave { 0%,100% { height: 18%; } 50% { height: 52%; } }
+  @media (prefers-reduced-motion: reduce) { .cast-art .bar { animation: none; height: 36%; } }
+  .cast-tag {
+    position: absolute; top: 10px; left: 10px; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .2em;
+    color: #fff; background: rgba(0,0,0,.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    padding: 3px 8px; border-radius: 999px;
+  }
+  .cast-play {
+    position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%;
+    background: #fff; color: #0b2a2b; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; padding-left: 2px; box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  }
+  .cast-info { padding: 10px 12px 12px; }
+  .cast-name { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.35; overflow-wrap: anywhere; }
+  .cast-meta { font-size: 11px; color: var(--text2); margin-top: 3px; }
+  @media (max-width: 480px) { .cast-section { padding: 0 1.25rem; } }
+  @media (max-width: 600px) {
+    .cast-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .cast-name { font-size: 13px; }
+  }
+</style>
+<section class="cast-section" id="castSection" aria-label="CAST" hidden>
+  <div class="cast-head">
+    <span class="cast-title">🎙 CAST</span>
+    <a class="cast-more" href="https://www.spooncast.net/jp/channel/316309347/tab/casts" target="_blank" rel="noopener">その他のCASTはこちら ↗</a>
+  </div>
+  <div class="cast-row" id="castRow"></div>
+</section>
+
 <!-- RANKING -->
 <div class="ranking-section" id="rankingSection">
   <div class="ranking-header" onclick="toggleRanking()">
@@ -836,6 +892,30 @@
   <div id="replays2025"></div>
 
 <script src="data.js"></script>
+<script>
+  // ── CAST パネル（data.js の CASTS から描画） ──
+  (function () {
+    if (typeof CASTS === 'undefined' || !CASTS.length) return;
+    const esc = t => String(t).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const color = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
+    document.getElementById('castRow').innerHTML = CASTS.map(c => {
+      const [a, b] = Array.isArray(c.color) ? c.color : [];
+      const url = /^https:\/\//.test(c.url || '') ? c.url : '#';
+      return `<a class="cast-card" href="${esc(url)}" target="_blank" rel="noopener">
+        <div class="cast-art" style="--c1:${color(a) || '#3ee0c0'};--c2:${color(b) || '#4a7bd8'}">
+          <span class="cast-tag">${esc(String(c.kind || 'cast').toUpperCase())}</span>
+          ${'<span class="bar"></span>'.repeat(7)}
+          <span class="cast-play">▶</span>
+        </div>
+        <div class="cast-info">
+          <div class="cast-name">${esc(c.title)}</div>
+          <div class="cast-meta">Spoonで聴く ↗</div>
+        </div>
+      </a>`;
+    }).join('');
+    document.getElementById('castSection').hidden = false;
+  })();
+</script>
 <script>
   // ── data.js から 月・配信・曲リスト・月ジャンプバーを描画 ──
   (function () {
