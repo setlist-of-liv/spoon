@@ -31,6 +31,8 @@ const LAST_UPDATED = "2026/12/07";
 const CASTS = [
   { title: "ゴーストタウン", kind: "cover", url: "https://www.spooncast.net/jp/cast/7071225", color: ["#3ee0c0", "#4a7bd8"] },
   { title: "VVS",            kind: "cover", url: "https://www.spooncast.net/jp/cast/7053654", color: ["#3ee0c0", "#4a1f8a"] },
+  { title: "セレナーデ",     kind: "cover", url: "https://www.spooncast.net/jp/cast/6715394", color: ["#3ee0c0", "#c2468f"] },
+  { title: "LIKE I DO",      kind: "remix", url: "https://www.spooncast.net/jp/cast/6002316", color: ["#3ee0c0", "#1d5f73"] },
 ];
 
 // 2026年（新しい月が上・各月の中も新しい配信が上）
