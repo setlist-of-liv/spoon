@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>曲名ワードゲーム | liv's Setlist Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=DM+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg1: rgba(160,255,230,0.045); --bg2: rgba(160,255,230,0.08);
+    --border: rgba(160,255,230,0.09); --border2: rgba(160,255,230,0.18);
+    --text: #e3f5f2; --text2: #7fa8a3; --text3: #5a807b;
+    --accent: #6ff0d4; --grad: linear-gradient(90deg, #3ee0c0, #7ab8ff); --ng: #ff8a9a;
+  }
+  html, body { overflow-x: clip; }
+  body { background: radial-gradient(ellipse at top, #0f2e30 0%, #071415 65%) fixed; color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 300; line-height: 1.6; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 2rem 14px 4rem; }
+  .back { display: inline-block; font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; color: var(--text2); text-decoration: none; margin-bottom: .8rem; }
+  .back:hover { color: var(--accent); }
+  .eye { font: 500 10px 'DM Mono', monospace; letter-spacing: .3em; color: var(--accent); }
+  h1 { font: 800 1.6rem 'Inter', 'Noto Sans JP', sans-serif; letter-spacing: -.02em; color: #fff; margin: 4px 0 .3rem; }
+  .lead { font-size: 12.5px; color: var(--text2); margin-bottom: 1rem; }
+  .card { background: var(--bg1); border: 1px solid var(--border2); border-radius: 20px; padding: 1.1rem 1rem; }
+  .hidden { display: none !important; }
+
+  /* 切り替えボタン */
+  .seg { display: flex; gap: 4px; background: rgba(255,255,255,.03); border: 1px solid var(--border2); border-radius: 100px; padding: 3px; margin-bottom: 8px; }
+  .seg button { flex: 1; font: 500 12.5px 'Noto Sans JP', sans-serif; color: var(--text2); background: none; border: none; border-radius: 100px; padding: 7px 6px; cursor: pointer; white-space: nowrap; }
+  .seg button.on { color: #062420; background: var(--grad); font-weight: 700; }
+  .seg.big button { font-size: 14px; padding: 9px 6px; }
+  .opts { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin-bottom: .6rem; }
+  .opts .seg { margin: 0; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; font: 500 12px 'DM Mono', monospace; color: var(--text2); margin: .4rem 0 .6rem; }
+  .top b { color: #fff; font-size: 14px; }
+  .btn { font: 700 13px 'Noto Sans JP', sans-serif; color: #062420; background: var(--grad); border: none; border-radius: 100px; padding: 9px 20px; cursor: pointer; box-shadow: 0 0 18px rgba(62,224,192,.25); }
+  .btn.ghost { color: var(--text); background: var(--bg1); border: 1px solid var(--border2); box-shadow: none; font-weight: 500; }
+  .btn.small { font-size: 12px; padding: 6px 14px; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  /* マス目（共通） */
+  .board { --n: 10; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; margin: 0 auto; width: 100%; max-width: 440px; user-select: none; -webkit-user-select: none; }
+  .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative;
+    font: 700 calc(min(440px, 100vw - 60px) / var(--n) * .48) 'Noto Sans JP', 'Inter', sans-serif; color: #fff;
+    background: rgba(255,255,255,.04); border-radius: 6px; line-height: 1; }
+
+  /* ワードサーチ */
+  #wsBoard { touch-action: none; }
+  #wsBoard .cell { cursor: pointer; transition: background .12s, transform .12s; }
+  #wsBoard .cell.sel { background: rgba(111,240,212,.45); color: #062420; transform: scale(1.06); }
+  #wsBoard .cell.found { color: #062420; }
+  .words { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 1rem; }
+  .word { font-size: 12px; padding: 6px 9px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid var(--border); min-width: 0; }
+  .word .t { display: block; color: #fff; font-weight: 500; overflow-wrap: anywhere; }
+  .word .a { display: block; color: var(--text2); font-size: 10.5px; overflow-wrap: anywhere; }
+  .word.done { opacity: .55; }
+  .word.done .t { text-decoration: line-through; text-decoration-color: var(--accent); }
+  .word .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+
+  /* クロスワード */
+  #cwBoard .cell.void { background: none; }
+  #cwBoard .cell.box { background: rgba(255,255,255,.07); border: 1px solid var(--border2); cursor: pointer; color: var(--accent); }
+  #cwBoard .cell.on { background: rgba(111,240,212,.16); border-color: var(--accent); }
+  #cwBoard .cell.solved { color: #fff; }
+  #cwBoard .cell.hint { color: #ffd27a; }
+  #cwBoard .cell .no { position: absolute; top: 1px; left: 3px; font: 500 calc(min(440px, 100vw - 60px) / var(--n) * .24) 'DM Mono', monospace; color: var(--text2); }
+  .answer { margin-top: 1rem; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--border2); }
+  .answer .q { font-size: 12.5px; color: var(--text2); margin-bottom: 6px; }
+  .answer .q b { color: #fff; font-weight: 700; }
+  .answer form { display: flex; gap: 6px; }
+  .answer input { flex: 1; min-width: 0; font: 500 16px 'Noto Sans JP', sans-serif; color: #fff; background: rgba(0,0,0,.25); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 10px; outline: none; }
+  .answer input:focus { border-color: var(--accent); }
+  .answer .row { display: flex; gap: 6px; margin-top: 6px; justify-content: space-between; align-items: center; }
+  .msg { font-size: 12.5px; min-height: 1.4em; font-weight: 500; }
+  .msg.ok { color: var(--accent); } .msg.ng { color: var(--ng); }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+  .clues { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+  .clues h3 { font: 500 10px 'DM Mono', monospace; letter-spacing: .2em; color: var(--accent); margin-bottom: 4px; }
+  .clue { font-size: 11.5px; padding: 5px 7px; border-radius: 8px; cursor: pointer; color: var(--text); overflow-wrap: anywhere; }
+  .clue:hover { background: var(--bg2); }
+  .clue.on { background: rgba(111,240,212,.14); }
+  .clue.done { color: var(--text3); text-decoration: line-through; }
+  .clue .n { font: 700 11px 'DM Mono', monospace; color: var(--accent); margin-right: 4px; }
+  .clue .s { display: block; color: var(--text2); font-size: 10.5px; }
+
+  /* クリア */
+  .clear { text-align: center; margin-top: 1rem; padding: 1rem; border-radius: 16px; background: rgba(62,224,192,.1); border: 1px solid var(--accent); }
+  .clear .big { font: 800 1.5rem 'Inter', 'Noto Sans JP', sans-serif; color: #fff; }
+  .clear p { font-size: 12.5px; color: var(--text2); margin: 4px 0 10px; }
+  .share { text-align: left; white-space: pre-wrap; word-break: break-all; font: 12px/1.6 'Noto Sans JP', sans-serif; color: var(--text); background: rgba(0,0,0,.25); border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; }
+  .share-label { font-size: 10.5px; color: var(--text3); text-align: left; margin: 0 0 3px; }
+  .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+  .howto { font-size: 11.5px; color: var(--text2); margin: .2rem 0 .8rem; }
+  footer { text-align: center; font-size: 10.5px; color: var(--text3); padding: 0 16px 2rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← liv's Setlist Records</a>
+  <div class="eye">MINI GAME</div>
+  <h1>曲名ワードゲーム</h1>
+  <p class="lead">歌枠で歌われた曲名でつくるパズル。遊ぶたびに問題が変わります♩</p>
+
+  <div class="seg big" id="gameSeg">
+    <button data-v="ws" class="on">🔍 ワードサーチ</button>
+    <button data-v="cw">✏️ クロスワード</button>
+  </div>
+  <div class="opts">
+    <div class="seg" id="lvSeg">
+      <button data-v="easy" class="on">EASY</button>
+      <button data-v="normal">NORMAL</button>
+      <button data-v="hard">HARD</button>
+    </div>
+    <div class="seg" id="scSeg">
+      <button data-v="kana" class="on">カナ</button>
+      <button data-v="eng">ABC</button>
+    </div>
+  </div>
+
+  <!-- ワードサーチ -->
+  <section class="card" id="ws">
+    <p class="howto" id="wsHow"></p>
+    <div class="top"><span>みつけた <b id="wsCount">0</b> / <span id="wsTotal">0</span></span><span>⏱ <b id="wsTime">0:00</b></span></div>
+    <div class="board" id="wsBoard"></div>
+    <div class="words" id="wsWords"></div>
+    <div class="clear hidden" id="wsClear">
+      <div class="big">🎉 ぜんぶ見つけた！</div>
+      <p id="wsClearText"></p>
+      <div class="share-label">シェアされる文</div>
+      <div class="share" id="wsShare"></div>
+      <button class="btn small" onclick="copyResult('ws')" id="wsCopy">📋 結果をコピー</button>
+    </div>
+  </section>
+
+  <!-- クロスワード -->
+  <section class="card hidden" id="cw">
+    <p class="howto" id="cwHow"></p>
+    <div class="top"><span>正解 <b id="cwCount">0</b> / <span id="cwTotal">0</span></span><span>⏱ <b id="cwTime">0:00</b></span></div>
+    <div class="board" id="cwBoard"></div>
+    <div class="answer" id="cwAnswer">
+      <div class="q" id="cwQ"></div>
+      <form id="cwForm" autocomplete="off">
+        <input id="cwInput" type="text" placeholder="曲名を入力（ひらがなOK）" enterkeyhint="done">
+        <button class="btn small" type="submit">答える</button>
+      </form>
+      <div class="row">
+        <span class="msg" id="cwMsg"></span>
+        <button class="btn ghost small" type="button" onclick="cwHint()">💡 1文字ヒント</button>
+      </div>
+    </div>
+    <div class="clues">
+      <div><h3>ヨコのカギ →</h3><div id="cwAcross"></div></div>
+      <div><h3>タテのカギ ↓</h3><div id="cwDown"></div></div>
+    </div>
+    <div class="clear hidden" id="cwClear">
+      <div class="big">🎉 クリア！</div>
+      <p id="cwClearText"></p>
+      <div class="share-label">シェアされる文</div>
+      <div class="share" id="cwShare"></div>
+      <button class="btn small" onclick="copyResult('cw')" id="cwCopy">📋 結果をコピー</button>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" onclick="newGame()">🔄 新しい問題</button>
+    <button class="btn ghost" id="giveUp" onclick="giveUp()">答えを見る</button>
+  </div>
+</div>
+<footer>曲名は liv's Setlist Records のセトリから使っています</footer>
+
+<script src="data.js"></script>
+<script>
+  // ───────── 曲名を集める ─────────
+  const unesc = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const MEMO_RE = /\s*[（(][^()（）]*(ver|ソロ|音源|キー|コメント|セリフ|乗り遅れ|riki|liv|sekqi|[\u{1F300}-\u{1FAFF}☀-➿])[^()（）]*[)）]/giu;
+  const cleanArtist = a => String(a || '').replace(MEMO_RE, '').trim();
+
+  // ひらがな→カタカナ、小さい字→大きい字（「ッ」は「ツ」としてマスに入れます）
+  const SMALL = { 'ァ':'ア','ィ':'イ','ゥ':'ウ','ェ':'エ','ォ':'オ','ッ':'ツ','ャ':'ヤ','ュ':'ユ','ョ':'ヨ','ヮ':'ワ','ヵ':'カ','ヶ':'ケ' };
+  const kata = s => s.replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+  const normKana = s => [...kata(s)].map(ch => SMALL[ch] || ch).join('');
+  const norm = s => normKana(String(s).normalize('NFKC')).toUpperCase().replace(/[\s'’・\-_.!！?？、。,~〜♩♪]/g, '');
+
+  const KANA_RE = /^[ぁ-ゖァ-ヺー]+$/;
+  const ENG_RE = /^[A-Za-z]+( [A-Za-z]+)*$/;
+  const WORDS = { kana: new Map(), eng: new Map() };
+  const sessions = [];
+  // data.js の const は window に乗らないので typeof で確かめる
+  (typeof SETLISTS !== 'undefined' ? SETLISTS : []).forEach(m => m.sessions.forEach(s => sessions.push(s)));
+  (typeof REPLAYS_2025 !== 'undefined' ? REPLAYS_2025 : []).forEach(s => sessions.push(s));
+  sessions.forEach(s => (s.songs || []).forEach(x => {
+    if (!Array.isArray(x)) return;
+    const t = unesc(x[0]).trim(), a = cleanArtist(unesc(x[1]));
+    if (!t || !a) return;
+    let sc, w;
+    if (KANA_RE.test(t) && !t.startsWith('ー')) { sc = 'kana'; w = normKana(t); }
+    else if (ENG_RE.test(t)) { sc = 'eng'; w = t.replace(/ /g, '').toUpperCase(); }
+    else return;
+    if (w.length < 3 || w.length > 9) return;
+    const m = WORDS[sc];
+    if (!m.has(w)) m.set(w, { w, n: 0, titles: {}, artists: {} });
+    const it = m.get(w); it.n++;
+    it.titles[t] = (it.titles[t] || 0) + 1;
+    it.artists[a] = (it.artists[a] || 0) + 1;
+  }));
+  const topKey = o => Object.entries(o).sort((x, y) => y[1] - x[1])[0][0];
+  const LIST = {};
+  for (const sc of ['kana', 'eng']) LIST[sc] = [...WORDS[sc].values()].map(it => ({ w: it.w, n: it.n, t: topKey(it.titles), a: topKey(it.artists) }));
+  const LETTERS = {};
+  for (const sc of ['kana', 'eng']) LETTERS[sc] = LIST[sc].flatMap(it => [...it.w]).filter(ch => ch !== 'ー');
+
+  // ───────── 難易度 ─────────
+  const ALL8 = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+  const LV = {
+    easy:   { label: 'EASY', min: 4, len: [3, 6],
+              ws: { size: 8,  n: 5, dirs: [[0,1],[1,0]], hide: false },
+              cw: { n: 5, max: 9,  first: true,  count: true } },
+    normal: { label: 'NORMAL', min: 2, len: [3, 8],
+              ws: { size: 10, n: 7, dirs: [[0,1],[1,0],[1,1],[-1,1]], hide: false },
+              cw: { n: 7, max: 11, first: false, count: true } },
+    hard:   { label: 'HARD', min: 1, len: [4, 9],
+              ws: { size: 11, n: 9, dirs: ALL8, hide: true },
+              cw: { n: 9, max: 12, first: false, count: false } },
+  };
+  const HOW = {
+    ws: {
+      easy: '曲名を見つけて、なぞってね。向きは → と ↓ だけ！',
+      normal: '向きは → ↓ ↘ ↗ の4つ。ななめにも隠れてるよ',
+      hard: '8方向ぜんぶ（逆さまも！）。リストは曲名がかくれていて、アーティスト名と文字数だけがヒント',
+    },
+    cw: {
+      easy: 'よく歌う曲ばかり。最初の1文字が入った状態からスタート！',
+      normal: 'ヒントはアーティスト名・文字数・歌った回数',
+      hard: 'レアな曲も出ます。ヒントはアーティスト名と文字数だけ',
+    },
+  };
+
+  let game = 'ws', lv = 'easy', sc = 'kana';
+  const $ = id => document.getElementById(id);
+
+  function poolFor(need, maxLen) {
+    const L = LV[lv];
+    const ok = (it, min) => it.n >= min && it.w.length >= L.len[0] && it.w.length <= Math.min(L.len[1], maxLen);
+    let p = LIST[sc].filter(it => ok(it, L.min));
+    if (p.length < need * 3) p = LIST[sc].filter(it => ok(it, 1));
+    return p;
+  }
+
+  // ───────── タイマー ─────────
+  let t0 = 0, timer = null, endSec = 0;
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function startTimer(id) {
+    clearInterval(timer); t0 = Date.now(); $(id).textContent = '0:00';
+    timer = setInterval(() => { $(id).textContent = fmt(Math.floor((Date.now() - t0) / 1000)); }, 500);
+  }
+  function stopTimer() { clearInterval(timer); endSec = Math.floor((Date.now() - t0) / 1000); return endSec; }
+
+  // ═════════ ワードサーチ ═════════
+  const COLORS = ['#6ff0d4', '#7ab8ff', '#ffd27a', '#ff9ec7', '#b9a3ff', '#9ef07a', '#ffb27a', '#7af0f0', '#f0a3ff'];
+  let ws = null;
+
+  function makeWS() {
+    const C = LV[lv].ws, N = C.size;
+    const pool = poolFor(C.n, N);
+    for (let tries = 0; tries < 60; tries++) {
+      const g = Array.from({ length: N }, () => Array(N).fill(''));
+      const words = [];
+      for (const it of shuffle(pool)) {
+        if (words.length >= C.n) break;
+        if (words.some(p => p.w.includes(it.w) || it.w.includes(p.w))) continue;
+        const cells = placeWS(g, it.w, C.dirs, N);
+        if (cells) words.push({ ...it, cells, found: false, color: COLORS[words.length % COLORS.length] });
+      }
+      if (words.length === C.n) {
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = pick(LETTERS[sc]);
+        return { N, g, words, hide: C.hide };
+      }
+    }
+    return null;
+  }
+  function placeWS(g, w, dirs, N) {
+    for (let k = 0; k < 200; k++) {
+      const [dr, dc] = pick(dirs);
+      const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N);
+      const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+      if (er < 0 || er >= N || ec < 0 || ec >= N) continue;
+      let ok = true;
+      for (let i = 0; i < w.length; i++) { const ch = g[r + dr * i][c + dc * i]; if (ch && ch !== w[i]) { ok = false; break; } }
+      if (!ok) continue;
+      const cells = [];
+      for (let i = 0; i < w.length; i++) { g[r + dr * i][c + dc * i] = w[i]; cells.push([r + dr * i, c + dc * i]); }
+      return cells;
+    }
+    return null;
+  }
+
+  function renderWS() {
+    const b = $('wsBoard'); b.style.setProperty('--n', ws.N); b.innerHTML = '';
+    for (let r = 0; r < ws.N; r++) for (let c = 0; c < ws.N; c++) {
+      const d = document.createElement('div'); d.className = 'cell'; d.dataset.r = r; d.dataset.c = c; d.textContent = ws.g[r][c]; b.appendChild(d);
+    }
+    $('wsTotal').textContent = ws.words.length; $('wsHow').textContent = HOW.ws[lv];
+    $('wsClear').classList.add('hidden');
+    renderWSWords(); startTimer('wsTime');
+  }
+  function renderWSWords() {
+    const box = $('wsWords'); box.innerHTML = '';
+    ws.words.forEach(w => {
+      const d = document.createElement('div'); d.className = 'word' + (w.found ? ' done' : '');
+      d.innerHTML = '<span class="t"><span class="dot"></span><span class="tt"></span></span><span class="a"></span>';
+      d.querySelector('.dot').style.background = w.found ? w.color : 'transparent';
+      d.querySelector('.tt').textContent = (ws.hide && !w.found) ? `？ ${w.w.length}文字の曲` : w.t;
+      d.querySelector('.a').textContent = '🎤 ' + w.a;
+      box.appendChild(d);
+    });
+    $('wsCount').textContent = ws.words.filter(w => w.found).length;
+  }
+  const wsCell = (r, c) => $('wsBoard').children[r * ws.N + c];
+  function paintFound() {
+    for (const el of $('wsBoard').children) { el.classList.remove('found'); el.style.background = ''; }
+    ws.words.filter(w => w.found).forEach(w => w.cells.forEach(([r, c]) => { const el = wsCell(r, c); el.classList.add('found'); el.style.background = w.color; }));
+  }
+
+  // なぞる操作
+  let drag = null;
+  function lineCells(r0, c0, r1, c1) {
+    let dr = r1 - r0, dc = c1 - c0;
+    const len = Math.max(Math.abs(dr), Math.abs(dc));
+    if (!len) return [[r0, c0]];
+    const ang = Math.round(Math.atan2(dr, dc) / (Math.PI / 4)) * (Math.PI / 4);
+    const sr = Math.round(Math.sin(ang)), scc = Math.round(Math.cos(ang));
+    const out = [];
+    for (let i = 0; i <= len; i++) { const r = r0 + sr * i, c = c0 + scc * i; if (r < 0 || c < 0 || r >= ws.N || c >= ws.N) break; out.push([r, c]); }
+    return out;
+  }
+  function showSel(cells) {
+    for (const el of $('wsBoard').children) el.classList.remove('sel');
+    cells.forEach(([r, c]) => wsCell(r, c).classList.add('sel'));
+  }
+  const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest && el.closest('#wsBoard .cell'); };
+  $('wsBoard').addEventListener('pointerdown', e => {
+    const el = e.target.closest('.cell'); if (!el || !ws || ws.done) return;
+    e.preventDefault();
+    drag = { r0: +el.dataset.r, c0: +el.dataset.c, cells: [[+el.dataset.r, +el.dataset.c]] };
+    $('wsBoard').setPointerCapture(e.pointerId); showSel(drag.cells);
+  });
+  $('wsBoard').addEventListener('pointermove', e => {
+    if (!drag) return;
+    const el = cellAt(e.clientX, e.clientY); if (!el) return;
+    drag.cells = lineCells(drag.r0, drag.c0, +el.dataset.r, +el.dataset.c); showSel(drag.cells);
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const s = drag.cells.map(([r, c]) => ws.g[r][c]).join(''), rev = [...s].reverse().join('');
+    const hit = drag.cells.length > 1 && ws.words.find(w => !w.found && (w.w === s || w.w === rev));
+    drag = null; showSel([]);
+    if (hit) {
+      hit.found = true;
+      // なぞった場所で見つけた（同じ曲名が別の場所に偶然できていても正解にする）
+      paintFound(); renderWSWords();
+      if (ws.words.every(w => w.found)) finishWS();
+    }
+  };
+  $('wsBoard').addEventListener('pointerup', endDrag);
+  $('wsBoard').addEventListener('pointercancel', () => { drag = null; showSel([]); });
+
+  function finishWS(gaveUp) {
+    ws.done = true; const sec = stopTimer();
+    if (gaveUp) return;
+    $('wsClearText').textContent = `${ws.words.length}曲を ${fmt(sec)} で見つけました`;
+    $('wsShare').textContent = `🔍 曲名ワードサーチ［${modeLabel()}］\n${ws.words.length}曲を ${fmt(sec)} でクリア！\n${shareURL()}`;
+    $('wsCopy').textContent = '📋 結果をコピー';
+    $('wsClear').classList.remove('hidden');
+  }
+
+  // ═════════ クロスワード ═════════
+  let cw = null;
+
+  function buildCW() {
+    const C = LV[lv].cw;
+    const pool = poolFor(C.n, C.max);
+    let best = null;
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const order = shuffle(pool).slice(0, 60).sort((a, b) => b.w.length - a.w.length + (Math.random() - .5) * 3);
+      const grid = new Map(); // "r,c" -> {ch, dirs:Set}
+      const placed = [];
+      const put = (it, r, c, dir) => {
+        const [dr, dc] = dir === 'a' ? [0, 1] : [1, 0];
+        for (let i = 0; i < it.w.length; i++) {
+          const k = (r + dr * i) + ',' + (c + dc * i);
+          if (!grid.has(k)) grid.set(k, { ch: it.w[i], dirs: new Set() });
+          grid.get(k).dirs.add(dir);
+        }
+        placed.push({ ...it, r, c, dir });
+      };
+      put(order[0], 0, 0, 'a');
+      let crosses = 0;
+      for (const it of order.slice(1)) {
+        if (placed.length >= C.n) break;
+        if (placed.some(p => p.w === it.w)) continue;
+        const cands = [];
+        for (const p of placed) for (let i = 0; i < p.w.length; i++) for (let j = 0; j < it.w.length; j++) {
+          if (p.w[i] !== it.w[j]) continue;
+          const dir = p.dir === 'a' ? 'd' : 'a';
+          const r = p.dir === 'a' ? p.r - j : p.r + i;
+          const c = p.dir === 'a' ? p.c + i : p.c - j;
+          const x = canPlace(grid, placed, it.w, r, c, dir, C.max);
+          if (x) cands.push({ r, c, dir, x });
+        }
+        if (!cands.length) continue;
+        const mx = Math.max(...cands.map(z => z.x));
+        const z = pick(cands.filter(q => q.x === mx));
+        put(it, z.r, z.c, z.dir); crosses += z.x;
+      }
+      const score = placed.length * 100 + crosses;
+      if (!best || score > best.score) best = { placed, score };
+      if (placed.length >= C.n && crosses >= C.n) break;
+    }
+    return best.placed.length >= Math.min(4, C.n) ? best.placed : null;
+  }
+  // 置けるなら交わる文字数を返す（置けなければ 0）
+  function canPlace(grid, placed, w, r, c, dir, max) {
+    const [dr, dc] = dir === 'a' ? [0, 1] : [1, 0];
+    const at = (rr, cc) => grid.get(rr + ',' + cc);
+    if (at(r - dr, c - dc) || at(r + dr * w.length, c + dc * w.length)) return 0;
+    let x = 0;
+    for (let i = 0; i < w.length; i++) {
+      const rr = r + dr * i, cc = c + dc * i, g = at(rr, cc);
+      if (g) { if (g.ch !== w[i] || g.dirs.has(dir)) return 0; x++; }
+      else if (at(rr + dc, cc + dr) || at(rr - dc, cc - dr)) return 0; // 横にくっつかない
+    }
+    if (!x) return 0;
+    // 大きさの上限
+    let r0 = r, r1 = r + dr * (w.length - 1), c0 = c, c1 = c + dc * (w.length - 1);
+    for (const k of grid.keys()) { const [a, b] = k.split(',').map(Number); r0 = Math.min(r0, a); r1 = Math.max(r1, a); c0 = Math.min(c0, b); c1 = Math.max(c1, b); }
+    if (r1 - r0 + 1 > max || c1 - c0 + 1 > max) return 0;
+    return x;
+  }
+
+  function makeCW() {
+    const placed = buildCW(); if (!placed) return null;
+    const r0 = Math.min(...placed.map(p => p.r)), c0 = Math.min(...placed.map(p => p.c));
+    placed.forEach(p => { p.r -= r0; p.c -= c0; });
+    const R = Math.max(...placed.map(p => p.dir === 'd' ? p.r + p.w.length : p.r + 1));
+    const Cc = Math.max(...placed.map(p => p.dir === 'a' ? p.c + p.w.length : p.c + 1));
+    // 番号（左上から順に）
+    const starts = [...new Set(placed.map(p => p.r * 100 + p.c))].sort((a, b) => a - b);
+    placed.forEach(p => { p.no = starts.indexOf(p.r * 100 + p.c) + 1; p.solved = false; p.cells = [...p.w].map((_, i) => p.dir === 'a' ? [p.r, p.c + i] : [p.r + i, p.c]); });
+    placed.sort((a, b) => a.no - b.no || (a.dir < b.dir ? -1 : 1));
+    const cells = Array.from({ length: R }, () => Array.from({ length: Cc }, () => null));
+    placed.forEach(p => p.cells.forEach(([r, c], i) => { cells[r][c] = cells[r][c] || { ch: p.w[i], show: false, hint: false, no: 0 }; }));
+    placed.forEach(p => { const [r, c] = p.cells[0]; cells[r][c].no = p.no; });
+    if (LV[lv].cw.first) placed.forEach(p => { const [r, c] = p.cells[0]; cells[r][c].show = true; });
+    return { R, C: Math.max(R, Cc), Cc, cells, words: placed, sel: 0, hints: 0 };
+  }
+
+  function renderCW() {
+    const b = $('cwBoard'); const n = Math.max(cw.R, cw.Cc, 6);
+    b.style.setProperty('--n', n); b.innerHTML = '';
+    for (let r = 0; r < cw.R; r++) for (let c = 0; c < n; c++) {
+      const d = document.createElement('div'); const x = c < cw.Cc ? cw.cells[r][c] : null;
+      d.className = 'cell ' + (x ? 'box' : 'void'); d.dataset.r = r; d.dataset.c = c;
+      if (x) {
+        if (x.no) { const s = document.createElement('span'); s.className = 'no'; s.textContent = x.no; d.appendChild(s); }
+        const t = document.createElement('span'); t.className = 'ch'; d.appendChild(t);
+        d.onclick = () => tapCell(r, c);
+      }
+      b.appendChild(d);
+    }
+    $('cwTotal').textContent = cw.words.length; $('cwHow').textContent = HOW.cw[lv];
+    $('cwClear').classList.add('hidden'); $('cwAnswer').classList.remove('hidden');
+    $('cwMsg').textContent = ''; $('cwInput').value = '';
+    renderClues(); paintCW(); selectWord(0, false); startTimer('cwTime');
+  }
+  const cwEl = (r, c) => $('cwBoard').children[r * Math.max(cw.R, cw.Cc, 6) + c];
+  function paintCW() {
+    for (let r = 0; r < cw.R; r++) for (let c = 0; c < cw.Cc; c++) {
+      const x = cw.cells[r][c]; if (!x) continue;
+      const el = cwEl(r, c);
+      el.querySelector('.ch').textContent = x.show ? x.ch : '';
+      el.classList.toggle('solved', x.show && !x.hint);
+      el.classList.toggle('hint', x.show && x.hint);
+    }
+    $('cwCount').textContent = cw.words.filter(w => w.solved).length;
+  }
+  function renderClues() {
+    const C = LV[lv].cw;
+    ['a', 'd'].forEach(dir => {
+      const box = $(dir === 'a' ? 'cwAcross' : 'cwDown'); box.innerHTML = '';
+      cw.words.forEach((w, i) => {
+        if (w.dir !== dir) return;
+        const d = document.createElement('div'); d.className = 'clue' + (w.solved ? ' done' : '') + (cw.sel === i ? ' on' : '');
+        d.innerHTML = '<span class="n"></span><span class="m"></span><span class="s"></span>';
+        d.querySelector('.n').textContent = w.no;
+        d.querySelector('.m').textContent = w.solved ? w.t : '🎤 ' + w.a;
+        d.querySelector('.s').textContent = [`${w.w.length}文字`, C.count ? `歌った回数 ${w.n}回` : ''].filter(Boolean).join('・');
+        d.onclick = () => selectWord(i, true);
+        box.appendChild(d);
+      });
+    });
+  }
+  function selectWord(i, focus) {
+    if (!cw.words[i]) return;
+    cw.sel = i; const w = cw.words[i];
+    for (const el of $('cwBoard').children) el.classList.remove('on');
+    w.cells.forEach(([r, c]) => cwEl(r, c).classList.add('on'));
+    const C = LV[lv].cw;
+    $('cwQ').innerHTML = '';
+    const b = document.createElement('b'); b.textContent = `${w.no} ${w.dir === 'a' ? 'ヨコ' : 'タテ'}`;
+    $('cwQ').append(b, `　🎤 ${w.a}・${w.w.length}文字` + (C.count ? `・歌った回数 ${w.n}回` : ''));
+    $('cwMsg').textContent = w.solved ? '✓ 正解ずみ：' + w.t : ''; $('cwMsg').className = 'msg' + (w.solved ? ' ok' : '');
+    renderClues();
+    if (focus && !w.solved) $('cwInput').focus({ preventScroll: true });
+  }
+  function tapCell(r, c) {
+    const hits = cw.words.map((w, i) => [w, i]).filter(([w]) => w.cells.some(([a, b]) => a === r && b === c));
+    if (!hits.length) return;
+    const cur = hits.findIndex(([, i]) => i === cw.sel);
+    const next = cur >= 0 && hits.length > 1 ? hits[(cur + 1) % hits.length] : (hits.find(([w]) => !w.solved) || hits[0]);
+    selectWord(next[1], true);
+  }
+  function solve(w) {
+    w.solved = true;
+    w.cells.forEach(([r, c]) => { const x = cw.cells[r][c]; if (!x.show) { x.show = true; x.hint = false; } });
+    // ほかの言葉も文字が全部うまったら正解あつかい
+    cw.words.forEach(o => { if (!o.solved && o.cells.every(([r, c]) => cw.cells[r][c].show)) o.solved = true; });
+    paintCW();
+    if (cw.words.every(o => o.solved)) return finishCW();
+    const nx = cw.words.findIndex(o => !o.solved);
+    selectWord(nx, false);
+  }
+  $('cwForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = cw && cw.words[cw.sel]; if (!w || w.solved || cw.done) return;
+    const v = norm($('cwInput').value);
+    if (!v) return;
+    if (v === w.w || v === norm(w.t)) {
+      $('cwInput').value = '';
+      solve(w);
+      if (!cw.done) { $('cwMsg').textContent = '⭕ 正解！「' + w.t + '」'; $('cwMsg').className = 'msg ok'; }
+    } else {
+      $('cwMsg').textContent = '❌ ちがうみたい…'; $('cwMsg').className = 'msg ng';
+      const a = $('cwAnswer'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+    }
+  });
+  function cwHint() {
+    const w = cw && cw.words[cw.sel]; if (!w || w.solved || cw.done) return;
+    const i = w.cells.findIndex(([r, c]) => !cw.cells[r][c].show); if (i < 0) return;
+    const [r, c] = w.cells[i]; cw.cells[r][c].show = true; cw.cells[r][c].hint = true; cw.hints++; w.hinted = (w.hinted || 0) + 1;
+    if (w.cells.every(([a, b]) => cw.cells[a][b].show)) { solve(w); return; }
+    paintCW();
+  }
+  function finishCW(gaveUp) {
+    cw.done = true; const sec = stopTimer();
+    $('cwAnswer').classList.add('hidden'); renderClues();
+    if (gaveUp) return;
+    const order = cw.words.slice().sort((a, b) => a.no - b.no || (a.dir === 'a' ? -1 : 1));
+    const tiles = order.map(w => w.hinted ? '🟨' : '🟩').join('');
+    const hintTxt = cw.hints ? `💡ヒント ${cw.hints}回` : '💯 ノーヒント！';
+    $('cwClearText').textContent = `${cw.words.length}問を ${fmt(sec)} でクリア（${cw.hints ? 'ヒント' + cw.hints + '回' : 'ヒントなし！'}）`;
+    $('cwShare').textContent = `✏️ 曲名クロスワード［${modeLabel()}］\n${tiles}\n${cw.words.length}問クリア！⏱ ${fmt(sec)}　${hintTxt}\n${shareURL()}`;
+    $('cwCopy').textContent = '📋 結果をコピー';
+    $('cwClear').classList.remove('hidden');
+  }
+
+  // ═════════ 共通 ═════════
+  function newGame() {
+    syncURL();
+    $('ws').classList.toggle('hidden', game !== 'ws'); $('cw').classList.toggle('hidden', game !== 'cw');
+    if (game === 'ws') { ws = makeWS(); if (ws) renderWS(); }
+    else { cw = makeCW(); if (cw) renderCW(); }
+  }
+  function giveUp() {
+    if (game === 'ws' && ws && !ws.done) { ws.words.forEach(w => w.found = true); paintFound(); renderWSWords(); finishWS(true); }
+    if (game === 'cw' && cw && !cw.done) {
+      cw.words.forEach(w => { w.solved = true; w.cells.forEach(([r, c]) => { const x = cw.cells[r][c]; if (!x.show) { x.show = true; x.hint = true; } }); });
+      paintCW(); finishCW(true);
+    }
+  }
+  function copyResult(kind) {
+    const text = $(kind + 'Share').textContent;
+    const btn = $(kind + 'Copy');
+    const done = () => { btn.textContent = '✓ コピーしました'; };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert(text); } ta.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  // ── URL（ゲーム・難易度・文字を ?g=cw&lv=hard&sc=kana で直接ひらける） ──
+  const SITE = 'https://setlist-of-liv.github.io/spoon/';
+  const PAGE = 'wordgame.html';
+  const modeLabel = () => `${LV[lv].label}・${sc === 'kana' ? 'カナ' : 'ABC'}`;
+  const query = () => `?g=${game}&lv=${lv}&sc=${sc}`;
+  const shareURL = () => SITE + PAGE + query();
+  function syncURL() { try { history.replaceState(null, '', query()); } catch (e) {} }
+  function readURL() {
+    const q = new URLSearchParams(location.search);
+    const pick = (key, ok, cur) => ok.includes(q.get(key)) ? q.get(key) : cur;
+    game = pick('g', ['ws', 'cw'], game); lv = pick('lv', ['easy', 'normal', 'hard'], lv); sc = pick('sc', ['kana', 'eng'], sc);
+    [['gameSeg', game], ['lvSeg', lv], ['scSeg', sc]].forEach(([id, v]) =>
+      $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)));
+  }
+  function seg(id, set) {
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      set(b.dataset.v); newGame();
+    });
+  }
+  seg('gameSeg', v => game = v); seg('lvSeg', v => lv = v); seg('scSeg', v => sc = v);
+  readURL();
+  newGame();
+</script>
+</body>
+</html>
